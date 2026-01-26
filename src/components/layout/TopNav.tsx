@@ -112,32 +112,13 @@ export function TopNav() {
             <Settings className="h-5 w-5" />
           </Button>
 
-          {/* User Avatar / Profile */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                  <span className="text-white text-sm font-medium">U</span>
-                </div>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem onClick={() => navigate("/profile")}>
-                Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/clusters")}>
-                My Clusters
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setIsSettingsModalOpen(true)}>
-                Settings
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setIsLoginModalOpen(true)}>
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Sign In Button */}
+          <Button 
+            onClick={() => setIsLoginModalOpen(true)}
+            className="bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            Sign In
+          </Button>
         </div>
       </div>
     </header>

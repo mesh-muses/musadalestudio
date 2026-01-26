@@ -34,6 +34,22 @@ export function LoginModal() {
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+          {/* Image Placeholder */}
+          <div className="w-full h-20 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-lg border border-dashed border-border flex items-center justify-center">
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Add Image</p>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                id="headerImage"
+              />
+              <label htmlFor="headerImage" className="text-xs text-primary cursor-pointer hover:underline">
+                Click to upload
+              </label>
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input

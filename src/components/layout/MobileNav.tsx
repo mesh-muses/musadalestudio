@@ -1,5 +1,7 @@
-import { Home, Compass, ShoppingBag, FolderOpen, User } from "lucide-react";
+import { Home, Compass, ShoppingBag, FolderOpen } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useApp } from "@/contexts/AppContext";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -7,12 +9,12 @@ const navItems = [
   { icon: Compass, label: "Discover", path: "/discover" },
   { icon: ShoppingBag, label: "Shop", path: "/shop" },
   { icon: FolderOpen, label: "Clusters", path: "/clusters" },
-  { icon: User, label: "Profile", path: "/profile" },
 ];
 
 export function MobileNav() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { setIsLoginModalOpen } = useApp();
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -38,6 +40,14 @@ export function MobileNav() {
               <span className="text-[10px] font-medium">{item.label}</span>
             </button>
           );
+        <Button
+          variant="default"
+          size="sm"
+          onClick={() => setIsLoginModalOpen(true)}
+          className="text-[10px] h-auto py-1 px-2"
+        >
+          Sign In
+        </Button>
         })}
       </div>
     </nav>
