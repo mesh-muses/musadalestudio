@@ -1,10 +1,33 @@
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { SearchBar } from "@/components/shared/SearchBar";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
 
 export default function Home() {
   return (
     <div className="p-6">
+      {/* Search Bar - Below Header */}
+      <div className="flex justify-center mb-8">
+        <SearchBar />
+      </div>
+
+      {/* Hero Section Placeholder */}
+      <div className="mx-auto max-w-full mb-12">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="w-full h-96 rounded-lg bg-gradient-to-br from-secondary/30 to-secondary/10 border border-border flex items-center justify-center"
+        >
+          <div className="text-center">
+            <div className="w-12 h-12 rounded-lg bg-muted/50 mx-auto mb-4 flex items-center justify-center">
+              <div className="w-8 h-8 border-2 border-dashed border-muted-foreground/30 rounded" />
+            </div>
+            <p className="text-muted-foreground text-sm">Hero Section</p>
+          </div>
+        </motion.div>
+      </div>
+
       {/* Welcome Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

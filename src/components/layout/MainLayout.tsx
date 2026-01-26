@@ -1,8 +1,6 @@
 import { ReactNode, useEffect } from "react";
-import { motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
 import { TopNav } from "./TopNav";
-import { AppSidebar } from "./AppSidebar";
 import { MobileNav } from "./MobileNav";
 import { LoginModal } from "@/components/modals/LoginModal";
 import { CreateClusterModal } from "@/components/modals/CreateClusterModal";
@@ -15,7 +13,7 @@ interface MainLayoutProps {
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { sidebarCollapsed, setIsCommandPaletteOpen } = useApp();
+  const { setIsCommandPaletteOpen } = useApp();
 
   // Command palette keyboard shortcut
   useEffect(() => {
@@ -33,19 +31,8 @@ export function MainLayout({ children }: MainLayoutProps) {
   return (
     <div className="min-h-screen bg-background">
       <TopNav />
-      <AppSidebar />
 
-      <motion.main
-        initial={false}
-        animate={{ marginLeft: sidebarCollapsed ? 72 : 240 }}
-        transition={{ duration: 0.2, ease: "easeInOut" }}
-        className="min-h-[calc(100vh-3.5rem)] pb-20 md:pb-0 hidden md:block"
-      >
-        {children}
-      </motion.main>
-
-      {/* Mobile Layout */}
-      <main className="min-h-[calc(100vh-3.5rem)] pb-20 md:hidden">
+      <main className="min-h-[calc(100vh-4rem)] pt-28 pb-20 md:pb-0">
         {children}
       </main>
 
