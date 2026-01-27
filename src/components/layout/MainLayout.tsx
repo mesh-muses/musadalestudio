@@ -1,4 +1,5 @@
 import { ReactNode, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { TopNav } from "./TopNav";
 import { MobileNav } from "./MobileNav";
@@ -7,6 +8,7 @@ import { CreateClusterModal } from "@/components/modals/CreateClusterModal";
 import { SettingsModal } from "@/components/modals/SettingsModal";
 import { CommandPalette } from "@/components/modals/CommandPalette";
 import { CookieConsent } from "@/components/shared/CookieConsent";
+import { cn } from "@/lib/utils";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -28,11 +30,17 @@ export function MainLayout({ children }: MainLayoutProps) {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [setIsCommandPaletteOpen]);
 
+  const location = useLocation();
+  const isHomePage = location.pathname === "/home" || location.pathname === "/";
+
   return (
     <div className="min-h-screen bg-background">
-      <TopNav />
+      {!isHomePage && <TopNav />}
 
-      <main className="min-h-[calc(100vh-4rem)] pt-28 pb-20 md:pb-0">
+      <main className={cn(
+        "min-h-[calc(100vh-4rem)] pb-20 md:pb-0",
+        !isHomePage && "pt-28"
+      )}>
         {children}
       </main>
 

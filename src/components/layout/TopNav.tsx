@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-export function TopNav() {
+interface TopNavProps {
+  className?: string;
+  isHero?: boolean;
+}
+
+export function TopNav({ className, isHero = false }: TopNavProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { setIsSettingsModalOpen, setIsLoginModalOpen } = useApp();
@@ -28,8 +33,46 @@ export function TopNav() {
 
   const isActive = (path: string) => location.pathname === path;
 
+  if (isHero) {
+    const allNavItems = [...navItems, ...rightNavItems];
+    return (
+      <header className={cn("z-50 w-full", className)}>
+        <div className="flex items-start justify-between">
+          {/* Logo - Leftmost */}
+          <button
+            onClick={() => navigate("/home")}
+            className="flex items-center gap-2 min-w-max"
+          >
+            <span className="text-xl font-bold">mesh.muses</span>
+          </button>
+
+          {/* Nav Items - Right Aligned */}
+          <div className="flex items-start gap-8 -mr-8">
+            {allNavItems.map((item) => (
+              <button
+                key={item.path}
+                onClick={() => navigate(item.path)}
+                className={cn(
+                  "text-sm font-semibold tracking-wider transition-colors",
+                  isActive(item.path)
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+    );
+  }
+
   return (
-    <header className="fixed top-4 left-4 right-4 z-50 rounded-lg border border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className={cn(
+      "z-50 rounded-lg border border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 fixed top-4 left-4 right-4",
+      className
+    )}>
       <div className="flex h-20 items-center justify-center px-8">
         {/* Leftmost - Placeholder Icon */}
         <div className="absolute left-8">
@@ -38,7 +81,7 @@ export function TopNav() {
           </Button>
         </div>
 
-        {/* Left Navigation */}
+        {/* Center Navigation */}
         <div className="flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
           {/* Left Navs - HOME, CALLS */}
           <div className="flex items-center gap-6">
@@ -104,8 +147,8 @@ export function TopNav() {
           </DropdownMenu>
 
           {/* Settings */}
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             size="icon"
             onClick={() => setIsSettingsModalOpen(true)}
           >
@@ -113,7 +156,7 @@ export function TopNav() {
           </Button>
 
           {/* Sign In Button */}
-          <Button 
+          <Button
             onClick={() => setIsLoginModalOpen(true)}
             className="bg-primary text-primary-foreground hover:bg-primary/90"
           >
