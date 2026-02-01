@@ -23,13 +23,13 @@ export function SearchBar() {
   };
 
   return (
-    <form 
+    <form
       onSubmit={handleSearch}
-      className="w-full max-w-2xl mx-auto mb-8"
+      className="w-full max-w-2xl"
     >
-      <div 
+      <div
         className={`
-          relative flex items-center gap-2 px-4 py-3 rounded-full 
+          relative flex items-center gap-2 px-4 py-1.5 rounded-full 
           bg-secondary/50 border transition-all duration-200
           ${searchFocused ? "border-muted-foreground/50 bg-secondary" : "border-transparent"}
         `}
@@ -44,7 +44,7 @@ export function SearchBar() {
           onBlur={() => setSearchFocused(false)}
           className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
-        
+
         {/* Search Options */}
         <div className="flex items-center gap-1">
           <Popover>
@@ -85,7 +85,7 @@ export function SearchBar() {
         </div>
 
         {/* Keyboard Shortcut */}
-        <kbd 
+        <kbd
           className="hidden sm:inline-flex h-6 items-center gap-1 rounded border border-border bg-muted px-2 text-[10px] text-muted-foreground cursor-pointer hover:bg-accent"
           onClick={() => setIsCommandPaletteOpen(true)}
         >

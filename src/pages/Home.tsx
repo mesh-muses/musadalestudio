@@ -1,68 +1,109 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
-import { TopNav } from "@/components/layout/TopNav";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setIsScrolled(latest > 50);
+  });
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="p-6">
       {/* Hero Section */}
-      <section className="grid grid-cols-1 md:grid-cols-2 min-h-[90vh]">
-        {/* Left Side: Navbar + Text Content */}
-        <div className="flex flex-col p-6 h-full">
-          <TopNav isHero className="relative top-0 left-0 right-0 border-none bg-transparent backdrop-blur-none p-0 h-auto" />
-
-          <div className="flex-1 flex flex-col items-start justify-center">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
+      <div className="flex flex-col lg:flex-row gap-8 min-h-[calc(100vh-48px)] mb-16 items-start">
+        {/* Left Hero: Search Bar and space */}
+        <div className="flex-1">
+          {/* Local Navbar Row */}
+          <div className={isScrolled ? "h-[48px] mb-12" : ""}>
+            <motion.nav
+              layout
+              transition={{ duration: 0.4, ease: "easeInOut" }}
+              className={cn(
+                "flex items-center justify-between z-50",
+                isScrolled
+                  ? "fixed top-0 left-0 right-0 p-6 bg-background/80 backdrop-blur-md border-b border-white/5"
+                  : "relative mb-12"
+              )}
             >
-              <div className="flex items-center gap-3 mb-6">
-                <Sparkles className="h-8 w-8 text-primary" />
-                <h1 className="text-4xl lg:text-5xl font-bold tracking-tight">mesh.muses</h1>
-              </div>
+              <motion.span layout className="text-xl font-bold">mesh.muses</motion.span>
+              <motion.div
+                layout
+                className="flex gap-8 text-[14px] tracking-widest text-white/80 font-normal"
+              >
+                <button className="hover:text-white transition-colors">ABOUT</button>
+                <button className="hover:text-white transition-colors">GALLERY</button>
+                <button className="hover:text-white transition-colors">CALL FOR MUSES</button>
+              </motion.div>
+            </motion.nav>
+          </div>
 
-              <h2 className="text-2xl lg:text-3xl font-semibold mb-4">
-                Discover inspiration curated just for you
-              </h2>
+          <div className="mb-8">
+            <SearchBar />
+          </div>
 
-              <p className="text-lg text-muted-foreground mb-8">
-                The ultimate platform for creative minds to connect, share, and explore endless possibilities.
-              </p>
+          <div className="mt-12 space-y-6">
+            <h1 className="text-[60px] font-bold text-white leading-[1.1]">
+              Where Creativity <br /> Meets Connection
+            </h1>
+            <p className="text-xl text-white/65 max-w-lg leading-relaxed">
+              Experience the next generation of creative collaboration.
+              Built for muses, collectors, and the visionaries of tomorrow.
+            </p>
+          </div>
+        </div>
 
-              <div className="max-w-md">
-                <SearchBar />
+        {/* Vertical Reference Line - Kept for layout planning but invisible */}
+        <div className="hidden lg:block w-px bg-transparent self-stretch" />
+
+        {/* Right Hero: Large Sticky Image Placeholder */}
+        <div className="lg:w-auto">
+          <div className="sticky top-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="aspect-square h-[calc(100vh-48px)] rounded-lg bg-gradient-to-br from-secondary/30 to-secondary/10 border border-border flex items-center justify-center ml-auto"
+            >
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-lg bg-muted/50 mx-auto mb-4 flex items-center justify-center">
+                  <div className="w-8 h-8 border-2 border-dashed border-muted-foreground/30 rounded" />
+                </div>
+                <p className="text-muted-foreground text-sm">Hero Section</p>
               </div>
             </motion.div>
           </div>
         </div>
+      </div>
 
-        {/* Right Side: Square Placeholder */}
-        <div className="relative flex items-start justify-end p-6 h-full overflow-hidden">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8 }}
-            className="h-full aspect-square rounded-lg bg-gradient-to-br from-secondary/30 to-secondary/10 border-2 border-dashed border-border flex items-center justify-center relative"
-          >
-            <div className="text-center">
-              <div className="w-24 h-24 rounded-2xl bg-muted/50 mx-auto mb-6 flex items-center justify-center">
-                <div className="w-14 h-14 border-2 border-dashed border-muted-foreground/40 rounded-xl" />
-              </div>
-              <p className="text-muted-foreground font-medium text-2xl">Visual inspiration</p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      {/* Reference Line - Kept for layout planning but invisible */}
+      <div className="border-b border-transparent mb-16" />
 
-      {/* For You Section & Others */}
-      <div className="p-8 lg:p-12">
+      {/* Main Content Areas - Below Hero */}
+      <div className="max-w-7xl mx-auto space-y-16">
+        {/* Welcome Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-8"
+        >
+          <div className="flex items-center gap-3 mb-2">
+            <Sparkles className="h-6 w-6 text-muted-foreground" />
+            <h1 className="text-2xl font-bold">Welcome back</h1>
+          </div>
+          <p className="text-muted-foreground">
+            Discover inspiration curated just for you
+          </p>
+        </motion.div>
 
         {/* For You Section */}
-        <section className="mb-10">
+        <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold">For You</h2>
             <button className="text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -73,7 +114,7 @@ export default function Home() {
         </section>
 
         {/* Selected by Cosmos */}
-        <section className="mb-10">
+        <section>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-semibold">Selected by Cosmos</h2>
