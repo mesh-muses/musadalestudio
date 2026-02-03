@@ -35,11 +35,10 @@ export function MainLayout({ children }: MainLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      {!isHomePage && <TopNav />}
+      <TopNav />
 
       <main className={cn(
-        "min-h-[calc(100vh-4rem)] pb-20 md:pb-0",
-        !isHomePage && "pt-28"
+        "min-h-[calc(100vh-4rem)] pb-20 md:pb-0 pt-[128px]"
       )}>
         {children}
       </main>

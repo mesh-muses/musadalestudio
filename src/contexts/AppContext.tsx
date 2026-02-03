@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { User, Session } from "@supabase/supabase-js";
 
 interface AppContextType {
   theme: "dark" | "light";
@@ -13,6 +15,9 @@ interface AppContextType {
   setIsSettingsModalOpen: (open: boolean) => void;
   isCommandPaletteOpen: boolean;
   setIsCommandPaletteOpen: (open: boolean) => void;
+  user: User | null;
+  session: Session | null;
+  authLoading: boolean;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -24,6 +29,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isCreateClusterModalOpen, setIsCreateClusterModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  const { user, session, loading: authLoading } = useAuth();
 
   return (
     <AppContext.Provider
@@ -40,6 +47,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setIsSettingsModalOpen,
         isCommandPaletteOpen,
         setIsCommandPaletteOpen,
+        user,
+        session,
+        authLoading,
       }}
     >
       <div className={theme}>{children}</div>
