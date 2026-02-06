@@ -1,12 +1,15 @@
 import { motion } from "framer-motion";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
+import { useCMS } from "@/hooks/useCMS";
 
 export default function Home() {
+  const { sections, loading } = useCMS("home");
+
   return (
     <div className="p-[24px] max-w-[2000px] mx-auto min-h-screen">
       {/* Hero Section - Balanced margins for 24px spacing */}
-      <div className="flex flex-col-reverse lg:flex-row gap-[40px] lg:min-h-[calc(100vh-144px)] mb-[24px] items-start">
+      <div className="flex flex-col-reverse lg:flex-row gap-[24px] lg:min-h-[calc(100vh-144px)] mb-[24px] items-start">
         {/* Left Hero: Search Bar and text */}
         <div className="flex-1 w-full">
           <div className="mb-[40px]">
@@ -14,12 +17,11 @@ export default function Home() {
           </div>
 
           <div className="mt-[40px] lg:mt-[60px] space-y-[20px] lg:space-y-[30px]">
-            <h1 className="text-[32px] lg:text-[48px] font-bold text-white leading-[1.1]">
-              Where Creativity <br className="hidden lg:block" /> Meets Connection
+            <h1 className="text-[32px] md:text-[45px] lg:text-[55px] font-bold text-white leading-[1.1]">
+              What happens to <br /> ideas <br /> that never come to life?
             </h1>
-            <p className="text-lg lg:text-xl text-white/65 max-w-[640px] leading-relaxed">
-              Experience the next generation of creative collaboration.
-              Built for muses, collectors, and the visionaries of tomorrow.
+            <p className="text-[25px] text-brand-grey leading-relaxed">
+              <span className="font-bold text-white">mesh.muses</span> is a studio that brings creators across diverse creative mediums together to find collaborators, work on projects, and turn unfinished ideas into something real.
             </p>
           </div>
         </div>
@@ -45,14 +47,64 @@ export default function Home() {
       </div>
 
       {/* Main Content Areas - Below Hero */}
-      <div className="max-w-[1600px] mx-auto space-y-[24px]">
+      <div className="max-w-[1600px] mx-auto space-y-[48px]">
+        {/* Dynamic CMS Sections */}
+        {!loading && sections.map((section) => (
+          <section
+            key={section.id}
+            className={`space-y-6 transition-all duration-500 w-full ${section.alignment === 'center' ? 'max-w-4xl mx-auto text-center' :
+              section.alignment === 'right' ? 'lg:max-w-[75%] ml-auto text-right' :
+                'lg:max-w-[75%]'
+              }`}
+          >
+            <div
+              className={`text-[22.5px] lg:text-[25px] font-normal uppercase tracking-wider prose prose-invert max-w-none [&_h1]:text-white [&_h2]:text-white [&_p]:text-white ${section.alignment === 'center' ? '[&_*]:mx-auto' :
+                section.alignment === 'right' ? '[&_*]:ml-auto' : ''
+                }`}
+              dangerouslySetInnerHTML={{ __html: section.title }}
+            />
+
+            <div
+              className="text-brand-grey text-lg whitespace-pre-wrap prose prose-invert max-w-none [&_strong]:text-white [&_b]:text-white"
+              dangerouslySetInnerHTML={{ __html: section.content }}
+            />
+
+            {section.image_urls && section.image_urls.length > 0 && (
+              <div
+                className={`grid gap-[24px] ${section.alignment === 'center' ? 'justify-items-center' :
+                  section.alignment === 'right' ? 'justify-items-end' : ''
+                  }`}
+                style={{
+                  gridTemplateColumns: `repeat(${section.image_urls.length}, 1fr)`
+                }}
+              >
+                {section.image_urls.map((url, idx) => (
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="h-[400px] w-full rounded-lg overflow-hidden border border-border bg-secondary/10 group cursor-pointer"
+                  >
+                    <img
+                      src={url}
+                      alt={`Gallery item ${idx}`}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  </motion.div>
+                ))}
+              </div>
+            )}
+            {!section.image_urls?.length && <EmptyGridPlaceholder count={4} />}
+          </section>
+        ))}
 
         {/* For You Section */}
         <section>
           <div className="flex items-center justify-between mb-[20px]">
             <h2 className="text-[22.5px] lg:text-[25px] font-normal uppercase tracking-wider">
               <span className="text-white">GALLERY — </span>
-              <span className="text-white/60">VIEW OTHERS' MASTERPIECES</span>
+              <span className="text-brand-grey">VIEW OTHERS' MASTERPIECES</span>
             </h2>
             <button className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               See all

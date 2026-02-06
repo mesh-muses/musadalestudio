@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { icon: Home, label: "Home", path: "/home" },
   { icon: BookOpen, label: "About", path: "/about" },
-  { icon: FolderOpen, label: "Gallery", path: "/discover" },
-  { icon: Grid3X3, label: "Calls", path: "/clusters" },
+  { icon: FolderOpen, label: "Gallery", path: "/gallery" },
+  { icon: Grid3X3, label: "Calls", path: "/calls" },
 ];
 
 export function MobileNav() {

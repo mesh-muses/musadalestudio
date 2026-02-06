@@ -25,7 +25,7 @@ export function SearchBar() {
   return (
     <form
       onSubmit={handleSearch}
-      className="w-full max-w-2xl"
+      className="w-full"
     >
       <div
         className={`

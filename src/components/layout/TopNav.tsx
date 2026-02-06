@@ -53,19 +53,40 @@ export function TopNav({ className }: TopNavProps) {
           layout
           className="hidden md:flex items-center gap-8 text-[14px] tracking-widest text-white/80 font-normal"
         >
-          <button className="hover:text-white transition-colors">ABOUT</button>
           <button
-            onClick={() => navigate("/discover")}
+            onClick={() => navigate("/about")}
+            className="hover:text-white transition-colors"
+          >
+            ABOUT
+          </button>
+          <button
+            onClick={() => navigate("/gallery")}
             className="hover:text-white transition-colors"
           >
             GALLERY
           </button>
           <button
-            onClick={() => navigate("/clusters")}
+            onClick={() => navigate("/calls")}
             className="hover:text-white transition-colors"
           >
             CALL FOR MUSES
           </button>
+          {user && (
+            <>
+              <button
+                onClick={() => navigate("/workshelf")}
+                className="hover:text-white transition-colors"
+              >
+                MY WORKSHELF
+              </button>
+              <Button
+                onClick={() => navigate("/workshelf")}
+                className="bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-9 px-4 tracking-widest"
+              >
+                START A PROJECT
+              </Button>
+            </>
+          )}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -107,7 +128,7 @@ export function TopNav({ className }: TopNavProps) {
           ) : (
             <Button
               onClick={() => setIsLoginModalOpen(true)}
-              className="bg-white text-black hover:bg-white/90 rounded-lg uppercase font-bold text-[14px] h-9 px-4 tracking-widest"
+              className="bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-9 px-4 tracking-widest"
             >
               SIGN IN
             </Button>

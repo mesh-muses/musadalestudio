@@ -63,6 +63,7 @@ export default {
           "surface-hover": "hsl(var(--cosmos-surface-hover))",
           "border-subtle": "hsl(var(--cosmos-border-subtle))",
         },
+        "brand-grey": "#999999",
       },
       borderRadius: {
         lg: "var(--radius)",
