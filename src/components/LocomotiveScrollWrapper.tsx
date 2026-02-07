@@ -1,0 +1,29 @@
+import { useEffect } from "react";
+import LocomotiveScroll from "locomotive-scroll";
+import "locomotive-scroll/dist/locomotive-scroll.css";
+
+// Declare module for locomotive-scroll if needed, but usually it works fine.
+// If not, we might need a d.ts file or @types/locomotive-scroll.
+// For now, let's assume it works or use any slightly.
+
+export function LocomotiveScrollWrapper({ children }: { children: React.ReactNode }) {
+    useEffect(() => {
+        const scroll = new LocomotiveScroll({
+            el: document.querySelector("[data-scroll-container]") as HTMLElement,
+            smooth: true,
+            // Optional parameters
+            multiplier: 1,
+            class: "is-reveal",
+        });
+
+        return () => {
+            if (scroll) scroll.destroy();
+        };
+    }, []);
+
+    return (
+        <div data-scroll-container>
+            {children}
+        </div>
+    );
+}

@@ -53,8 +53,12 @@ export function LoginModal() {
         if (error) throw error;
 
         if (data.user) {
-          toast.success("Account created successfully! Please check your email to confirm.");
-          setIsLoginModalOpen(false);
+          toast.success("Account created! Please sign in with your credentials.");
+          // Switch to sign-in view instead of closing modal
+          setIsSignUp(false);
+          setPassword("");
+          setConfirmPassword("");
+          // Keep email filled for convenience
         }
       } else {
         // Sign in

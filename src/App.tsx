@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppProvider } from "@/contexts/AppContext";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { LocomotiveScrollWrapper } from "@/components/LocomotiveScrollWrapper";
 
 // Pages
 import Home from "./pages/Home";
@@ -28,31 +29,33 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            <Route path="/admin" element={<Admin />} />
-            <Route
-              path="/*"
-              element={
-                <MainLayout>
-                  <Routes>
-                    <Route path="/" element={<Navigate to="/home" replace />} />
-                    <Route path="/home" element={<Home />} />
-                    <Route path="/about" element={<About />} />
-                    <Route path="/discover" element={<Navigate to="/gallery" replace />} />
-                    <Route path="/gallery" element={<Discover />} />
-                    <Route path="/shop" element={<Shop />} />
-                    <Route path="/profile" element={<Profile />} />
-                    <Route path="/clusters" element={<Navigate to="/calls" replace />} />
-                    <Route path="/calls" element={<Clusters />} />
-                    <Route path="/workshelf" element={<Workshelf />} />
-                    <Route path="/saved" element={<Saved />} />
-                    <Route path="/search" element={<Search />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </MainLayout>
-              }
-            />
-          </Routes>
+          <LocomotiveScrollWrapper>
+            <Routes>
+              <Route path="/admin" element={<Admin />} />
+              <Route
+                path="/*"
+                element={
+                  <MainLayout>
+                    <Routes>
+                      <Route path="/" element={<Navigate to="/home" replace />} />
+                      <Route path="/home" element={<Home />} />
+                      <Route path="/about" element={<About />} />
+                      <Route path="/discover" element={<Navigate to="/gallery" replace />} />
+                      <Route path="/gallery" element={<Discover />} />
+                      <Route path="/shop" element={<Shop />} />
+                      <Route path="/profile" element={<Profile />} />
+                      <Route path="/clusters" element={<Navigate to="/calls" replace />} />
+                      <Route path="/calls" element={<Clusters />} />
+                      <Route path="/workshelf" element={<Workshelf />} />
+                      <Route path="/saved" element={<Saved />} />
+                      <Route path="/search" element={<Search />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </MainLayout>
+                }
+              />
+            </Routes>
+          </LocomotiveScrollWrapper>
         </BrowserRouter>
       </AppProvider>
     </TooltipProvider>
