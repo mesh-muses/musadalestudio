@@ -10,7 +10,7 @@ const tabs = [
 
 export default function Saved() {
   return (
-    <div className="p-6">
+    <div className="p-6 pb-20">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

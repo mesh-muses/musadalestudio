@@ -41,10 +41,9 @@ export function CookieConsent() {
           <div className="bg-card border border-border rounded-xl p-4 shadow-xl">
             <div className="flex items-start gap-3">
               <div className="flex-1">
-                <p className="text-sm font-medium mb-1">🍪 Cookie Notice</p>
+                <p className="text-sm font-medium mb-1">User Flow Tutorial</p>
                 <p className="text-xs text-muted-foreground">
-                  We use cookies to enhance your browsing experience and analyze our traffic. 
-                  By clicking "Accept", you consent to our use of cookies.
+                  A user-flow tutorial guide is being implemented here. It will be use-able once done.
                 </p>
               </div>
               <button
@@ -61,14 +60,14 @@ export function CookieConsent() {
                 onClick={handleDecline}
                 className="flex-1"
               >
-                Decline
+                CANCEL
               </Button>
               <Button
                 size="sm"
                 onClick={handleAccept}
                 className="flex-1"
               >
-                Accept
+                OKAY
               </Button>
             </div>
           </div>

@@ -31,7 +31,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   }, [setIsCommandPaletteOpen]);
 
   const location = useLocation();
-  const isHomePage = location.pathname === "/home" || location.pathname === "/";
+  const isHomePage = location.pathname === "/";
 
   return (
     <div className="min-h-screen bg-background">

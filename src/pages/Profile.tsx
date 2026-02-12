@@ -1,154 +1,368 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Settings, Link as LinkIcon, Twitter, Instagram, MapPin, Calendar } from "lucide-react";
+import { MapPin, ExternalLink, UserPlus, UserMinus, Edit, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useApp } from "@/contexts/AppContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { EditProfileModal } from "@/components/modals/EditProfileModal";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
 
-const tabs = ["Elements", "Clusters", "Connected", "Likes"];
-
 export default function Profile() {
-  const [activeTab, setActiveTab] = useState("Elements");
-  const { setIsSettingsModalOpen } = useApp();
+  const { userId } = useParams<{ userId?: string }>();
+  const [activeMainTab, setActiveMainTab] = useState("WORKSHELF");
+  const [activeWorkshelfTab, setActiveWorkshelfTab] = useState("Finished");
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [profile, setProfile] = useState<any>(null);
+  const [stats, setStats] = useState({ followers: 0, following: 0, projects: 0 });
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isOwnProfile, setIsOwnProfile] = useState(false);
+
+  useEffect(() => {
+    loadProfile();
+  }, [userId]);
+
+  const loadProfile = async () => {
+    try {
+      // Get current user from session
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (!session?.user) {
+        console.log("No active session");
+        setLoading(false);
+        return;
+      }
+
+      const currentUser = session.user;
+      setCurrentUserId(currentUser.id);
+
+      // Determine which profile to load
+      const profileId = userId || currentUser.id;
+      const viewingOwnProfile = profileId === currentUser.id;
+      setIsOwnProfile(viewingOwnProfile);
+
+      // Set initial tab based on view type
+      setActiveMainTab(viewingOwnProfile ? "MY WORKSHELF" : "WORKSHELF");
+
+      try {
+        // For own profile: fetch all fields including email
+        // For other profiles: exclude email (privacy)
+        const selectFields = viewingOwnProfile
+          ? "*"
+          : "id, muse_name, photo_url, bio, bio_cta_text, bio_cta_url, location, social_links, created_at, updated_at";
+
+        const { data: profileData, error: profileError } = await supabase
+          .from("profiles")
+          .select(selectFields)
+          .eq("id", profileId)
+          .single();
+
+        if (!profileError && profileData) {
+          setProfile(profileData);
+        } else {
+          // Profile not found or error
+          console.log("Profile not found or error:", profileError);
+          if (viewingOwnProfile) {
+            // Fallback for own profile
+            setProfile({
+              id: currentUser.id,
+              email: currentUser.email || "",
+              muse_name: currentUser.user_metadata?.muse_name || "Anonymous Muse",
+              photo_url: null,
+              bio: null,
+              bio_cta_text: null,
+              bio_cta_url: null,
+              location: null
+            });
+          } else {
+            // Can't load other user's profile
+            setProfile(null);
+          }
+        }
+      } catch (profileErr) {
+        console.log("Profile query failed:", profileErr);
+        setProfile(null);
+      }
+
+      // Load stats
+      try {
+        await loadStats(profileId);
+      } catch (statsErr) {
+        console.log("Stats loading failed, using defaults:", statsErr);
+        setStats({ followers: 0, following: 0, projects: 0 });
+      }
+
+      // Check if following this user (only if viewing someone else's profile)
+      if (!viewingOwnProfile) {
+        try {
+          const { data } = await supabase
+            .from("follows")
+            .select("id")
+            .eq("follower_id", currentUser.id)
+            .eq("following_id", profileId)
+            .maybeSingle();
+
+          setIsFollowing(!!data);
+        } catch (err) {
+          console.log("Error checking follow status:", err);
+        }
+      }
+    } catch (error: any) {
+      console.error("Critical error in loadProfile:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadStats = async (userId: string) => {
+    try {
+      // Cast to any to bypass strict type checking issues with library version
+      const { data: followers } = await (supabase as any).rpc("get_follower_count", { profile_id: userId });
+      const { data: following } = await (supabase as any).rpc("get_following_count", { profile_id: userId });
+      const { data: projects } = await (supabase as any).rpc("get_projects_count", { profile_id: userId });
+
+      setStats({
+        followers: (typeof followers === 'number') ? followers : 0,
+        following: (typeof following === 'number') ? following : 0,
+        projects: (typeof projects === 'number') ? projects : 0,
+      });
+    } catch (error) {
+      console.log("Error loading stats, using defaults:", error);
+      setStats({ followers: 0, following: 0, projects: 0 });
+    }
+  };
+
+  const handleFollow = async () => {
+    if (!currentUserId || !profile) return;
+
+    try {
+      if (isFollowing) {
+        // Unfollow
+        await supabase
+          .from("follows")
+          .delete()
+          .eq("follower_id", currentUserId)
+          .eq("following_id", profile.id);
+
+        setIsFollowing(false);
+        setStats(prev => ({ ...prev, followers: prev.followers - 1 }));
+        toast.success("Unfollowed");
+      } else {
+        // Follow
+        // Cast to any to bypass type error
+        await (supabase.from("follows") as any).insert({
+          follower_id: currentUserId,
+          following_id: profile.id
+        });
+
+        setIsFollowing(true);
+        setStats(prev => ({ ...prev, followers: prev.followers + 1 }));
+        toast.success("Following");
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Failed to update follow status");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <div className="animate-pulse text-muted-foreground">Loading profile...</div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <div className="text-muted-foreground">
+          {userId ? "Profile not found" : "Please sign in to view your profile"}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-6">
+    <div className="p-6 pb-20 max-w-6xl mx-auto">
       {/* Profile Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-          {/* Avatar */}
-          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shrink-0">
-            <span className="text-white text-3xl font-bold">U</span>
+        <div className="grid grid-cols-[auto_1fr] md:flex md:flex-row items-start gap-x-4 gap-y-0 md:gap-6">
+          {/* Profile Photo */}
+          <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shrink-0">
+            {profile.photo_url ? (
+              <img src={profile.photo_url} alt={profile.muse_name} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-white text-2xl md:text-3xl font-bold">
+                {profile.muse_name?.[0]?.toUpperCase() || "U"}
+              </span>
+            )}
           </div>
 
-          {/* Info */}
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-2xl font-bold">Username</h1>
-              <span className="px-2 py-0.5 text-xs font-medium bg-secondary rounded-full">
-                Pro
-              </span>
-            </div>
-            <p className="text-muted-foreground mb-3 max-w-md">
-              Creative designer and visual artist. Collecting inspiration for the next big thing.
-            </p>
-            
-            {/* Meta Info */}
-            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1">
+          {/* Profile Info - Moves to next row on mobile via col-span-2 */}
+          <div className="col-span-2 mt-4 md:mt-0 md:flex-1">
+            <h1 className="text-2xl md:text-3xl font-bold mb-1">{profile.muse_name || "Anonymous Muse"}</h1>
+            {/* Only show email for own profile */}
+            {isOwnProfile && profile.email && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                <span>{profile.email}</span>
+                <Lock className="h-3 w-3" />
+              </div>
+            )}
+
+            {profile.bio && (
+              <div className="mb-3">
+                <p className="text-base leading-relaxed">{profile.bio}</p>
+                {profile.bio_cta_text && profile.bio_cta_url && (
+                  <a
+                    href={profile.bio_cta_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline mt-2"
+                  >
+                    {profile.bio_cta_text}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
+            )}
+
+            {profile.location && (
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <MapPin className="h-4 w-4" />
-                San Francisco, CA
-              </span>
-              <span className="flex items-center gap-1">
-                <Calendar className="h-4 w-4" />
-                Joined March 2024
-              </span>
-              <a href="#" className="flex items-center gap-1 hover:text-foreground transition-colors">
-                <LinkIcon className="h-4 w-4" />
-                portfolio.design
-              </a>
+                {profile.location}
+              </div>
+            )}
+          </div>
+
+          {/* Actions & Stats - Places on right of image on mobile */}
+          <div className="col-start-2 row-start-1 justify-self-end flex flex-col items-end gap-3 md:gap-4 md:w-auto">
+            {/* Stats */}
+            <div className="flex items-center gap-4 md:gap-6 text-center">
+              <div>
+                <p className="text-lg md:text-xl font-bold">{stats.followers}</p>
+                <p className="text-[10px] md:text-xs text-muted-foreground">Followers</p>
+              </div>
+              <div>
+                <p className="text-lg md:text-xl font-bold">{stats.following}</p>
+                <p className="text-[10px] md:text-xs text-muted-foreground">Following</p>
+              </div>
+              <div>
+                <p className="text-lg md:text-xl font-bold">{stats.projects}</p>
+                <p className="text-[10px] md:text-xs text-muted-foreground">Projects</p>
+              </div>
             </div>
 
-            {/* Social Links */}
-            <div className="flex items-center gap-2 mt-3">
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <Twitter className="h-4 w-4" />
+            {/* Action Button */}
+            {isOwnProfile ? (
+              <Button onClick={() => setIsEditModalOpen(true)} size="sm" className="w-full h-8 md:h-9 text-xs md:text-sm">
+                <Edit className="h-3 w-3 md:h-4 md:w-4 mr-2" />
+                Edit Profile
               </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <Instagram className="h-4 w-4" />
+            ) : (
+              <Button
+                onClick={handleFollow}
+                variant={isFollowing ? "outline" : "default"}
+                size="sm"
+                className="w-full h-8 md:h-9 text-xs md:text-sm"
+              >
+                {isFollowing ? (
+                  <>
+                    <UserMinus className="h-3 w-3 md:h-4 md:w-4 mr-2" />
+                    Unfollow
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="h-3 w-3 md:h-4 md:w-4 mr-2" />
+                    Follow
+                  </>
+                )}
               </Button>
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setIsSettingsModalOpen(true)}>
-              <Settings className="h-4 w-4 mr-2" />
-              Edit Profile
-            </Button>
-          </div>
-        </div>
-
-        {/* Stats */}
-        <div className="flex items-center gap-6 mt-6 pt-6 border-t border-border">
-          <div>
-            <p className="text-2xl font-bold">248</p>
-            <p className="text-sm text-muted-foreground">Elements</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold">12</p>
-            <p className="text-sm text-muted-foreground">Clusters</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold">1.2k</p>
-            <p className="text-sm text-muted-foreground">Followers</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold">342</p>
-            <p className="text-sm text-muted-foreground">Following</p>
+            )}
           </div>
         </div>
       </motion.div>
 
-      {/* Tabs */}
-      <div className="border-b border-border mb-6">
-        <div className="flex items-center gap-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`relative px-4 py-3 text-sm font-medium transition-colors ${
-                activeTab === tab
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+      {/* Divider */}
+      <div className="border-t border-border mb-6" />
+
+
+
+      {/* Main Tabs (Toggle Menu) */}
+      <div className="mb-8">
+        <div className="grid grid-cols-2 bg-muted/30 p-1 rounded-xl">
+          {/* Dynamic tabs based on owner vs visitor view */}
+          <button
+            onClick={() => setActiveMainTab(isOwnProfile ? "MY WORKSHELF" : "WORKSHELF")}
+            className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeMainTab === (isOwnProfile ? "MY WORKSHELF" : "WORKSHELF")
+              ? "bg-white text-black shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-white/5"
               }`}
-            >
-              {tab}
-              {activeTab === tab && (
-                <motion.div
-                  layoutId="activeProfileTab"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground"
-                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                />
-              )}
-            </button>
-          ))}
+          >
+            {isOwnProfile ? "MY WORKSHELF" : "WORKSHELF"}
+          </button>
+          <button
+            onClick={() => setActiveMainTab(isOwnProfile ? "MY CALLS" : "CALLS")}
+            className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeMainTab === (isOwnProfile ? "MY CALLS" : "CALLS")
+              ? "bg-white text-black shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+              }`}
+          >
+            {isOwnProfile ? "MY CALLS" : "CALLS"}
+          </button>
         </div>
       </div>
 
+      {/* Workshelf Sub-tabs - Only show for owner view */}
+      {(activeMainTab === "MY WORKSHELF" || activeMainTab === "WORKSHELF") && isOwnProfile && (
+        <div className="border-b border-border mb-6">
+          <div className="flex items-center gap-1">
+            {["Finished", "Work in Progress"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveWorkshelfTab(tab)}
+                className={`relative px-4 py-2 text-sm font-medium transition-colors ${activeWorkshelfTab === tab
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+                  } flex items-center gap-2`}
+              >
+                {tab}
+                {tab === "Work in Progress" && <Lock className="h-3 w-3" />}
+                {activeWorkshelfTab === tab && (
+                  <motion.div
+                    layoutId="activeWorkshelfTab"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground"
+                    transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Tab Content */}
       <motion.div
-        key={activeTab}
+        key={`${activeMainTab}-${activeWorkshelfTab}`}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
       >
-        {activeTab === "Clusters" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className="group cursor-pointer"
-              >
-                <div className="aspect-[4/3] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden group-hover:border-muted-foreground/50 transition-colors">
-                  <div className="w-full h-full animate-pulse" />
-                </div>
-                <div className="h-4 w-2/3 bg-secondary rounded animate-pulse mb-1" />
-                <div className="h-3 w-1/3 bg-secondary rounded animate-pulse" />
-              </motion.div>
-            ))}
-          </div>
-        ) : (
-          <EmptyGridPlaceholder count={12} />
-        )}
+        <EmptyGridPlaceholder count={12} />
       </motion.div>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        profile={profile}
+        onProfileUpdated={loadProfile}
+      />
     </div>
   );
 }

@@ -1,26 +1,30 @@
 import { motion } from "framer-motion";
-import { SearchBar } from "@/components/shared/SearchBar";
+import { UserSearch } from "@/components/search/UserSearch";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
 import { useCMS } from "@/hooks/useCMS";
+import { useNavigate } from "react-router-dom";
+import { useApp } from "@/contexts/AppContext";
 
 export default function Home() {
   const { sections, loading } = useCMS("home");
+  const navigate = useNavigate();
+  const { user, setIsLoginModalOpen } = useApp();
 
   return (
-    <div className="p-[24px] max-w-[2000px] mx-auto min-h-screen">
+    <div className="p-[24px] pb-20 max-w-[2000px] mx-auto min-h-screen">
       {/* Hero Section - Balanced margins for 24px spacing */}
       <div className="flex flex-col-reverse lg:flex-row gap-[24px] lg:min-h-[calc(100vh-144px)] mb-[24px] items-start">
         {/* Left Hero: Search Bar and text */}
         <div className="flex-1 w-full">
           <div className="mb-[40px]">
-            <SearchBar />
+            <UserSearch />
           </div>
 
-          <div className="mt-[40px] lg:mt-[60px] space-y-[20px] lg:space-y-[30px]">
-            <h1 className="text-[32px] md:text-[45px] lg:text-[55px] font-bold text-white leading-[1.1]">
+          <div className="mt-[30px] lg:mt-[60px] space-y-[16px] lg:space-y-[30px]">
+            <h1 className="text-[28px] md:text-[40px] lg:text-[55px] font-bold text-white leading-[1.1]">
               What happens to <br /> ideas <br /> that never come to life?
             </h1>
-            <p className="text-[25px] text-brand-grey leading-relaxed">
+            <p className="text-[18px] md:text-[22px] lg:text-[25px] text-brand-grey leading-relaxed">
               <span className="font-bold text-white">mesh.muses</span> is a studio that brings creators across diverse creative mediums together to find collaborators, work on projects, and turn unfinished ideas into something real.
             </p>
           </div>
@@ -58,33 +62,30 @@ export default function Home() {
               }`}
           >
             <div
-              className={`text-[22.5px] lg:text-[25px] font-normal uppercase tracking-wider prose prose-invert max-w-none [&_h1]:text-white [&_h2]:text-white [&_p]:text-white ${section.alignment === 'center' ? '[&_*]:mx-auto' :
+              className={`text-[16px] md:text-[20px] lg:text-[25px] font-normal uppercase tracking-wider prose prose-invert max-w-none [&_h1]:text-white [&_h2]:text-white [&_p]:text-white ${section.alignment === 'center' ? '[&_*]:mx-auto' :
                 section.alignment === 'right' ? '[&_*]:ml-auto' : ''
                 }`}
               dangerouslySetInnerHTML={{ __html: section.title }}
             />
 
             <div
-              className="text-brand-grey text-lg whitespace-pre-wrap prose prose-invert max-w-none [&_strong]:text-white [&_b]:text-white"
+              className="text-brand-grey text-[16px] lg:text-lg whitespace-pre-wrap prose prose-invert max-w-none [&_strong]:text-white [&_b]:text-white"
               dangerouslySetInnerHTML={{ __html: section.content }}
             />
 
             {section.image_urls && section.image_urls.length > 0 && (
               <div
-                className={`grid gap-[24px] ${section.alignment === 'center' ? 'justify-items-center' :
+                className={`grid grid-cols-2 md:grid-cols-3 gap-6 ${section.alignment === 'center' ? 'justify-items-center' :
                   section.alignment === 'right' ? 'justify-items-end' : ''
                   }`}
-                style={{
-                  gridTemplateColumns: `repeat(${section.image_urls.length}, 1fr)`
-                }}
               >
-                {section.image_urls.map((url, idx) => (
+                {section.image_urls.slice(0, 6).map((url, idx) => (
                   <motion.div
                     key={idx}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.1 }}
-                    className="h-[400px] w-full rounded-lg overflow-hidden border border-border bg-secondary/10 group cursor-pointer"
+                    className="aspect-[3/4] md:aspect-[3/2] w-full rounded-lg overflow-hidden border border-border bg-secondary/10 group cursor-pointer"
                   >
                     <img
                       src={url}
@@ -102,42 +103,75 @@ export default function Home() {
         {/* For You Section */}
         <section>
           <div className="flex items-center justify-between mb-[20px]">
-            <h2 className="text-[22.5px] lg:text-[25px] font-normal uppercase tracking-wider">
+            <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-normal uppercase tracking-wider">
               <span className="text-white">GALLERY — </span>
               <span className="text-brand-grey">VIEW OTHERS' MASTERPIECES</span>
             </h2>
-            <button className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          </div>
+          <EmptyGridPlaceholder count={6} />
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
+            <button
+              onClick={() => {
+                if (user) {
+                  navigate("/gallery");
+                } else {
+                  setIsLoginModalOpen(true);
+                }
+              }}
+              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200"
+            >
               See all
             </button>
           </div>
-          <EmptyGridPlaceholder count={8} />
         </section>
 
         {/* Selected by Cosmos */}
         <section>
           <div className="flex items-center justify-between mb-[20px]">
             <div className="flex items-center gap-[10px]">
-              <h2 className="text-lg font-semibold">Selected by Cosmos</h2>
-              <span className="px-[10px] py-[2.5px] text-xs font-medium bg-secondary rounded-full">
+              <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-semibold">Selected by Cosmos</h2>
+              <span className="px-[10px] py-[2.5px] text-[10px] md:text-xs font-medium bg-secondary rounded-full">
                 New
               </span>
             </div>
-            <button className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          </div>
+          <EmptyGridPlaceholder count={6} />
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
+            <button
+              onClick={() => {
+                if (user) {
+                  // Navigate to full view
+                } else {
+                  setIsLoginModalOpen(true);
+                }
+              }}
+              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200"
+            >
               See all
             </button>
           </div>
-          <EmptyGridPlaceholder count={6} />
         </section>
 
         {/* Recently Viewed */}
         <section>
           <div className="flex items-center justify-between mb-[20px]">
-            <h2 className="text-lg font-semibold">Recently Viewed</h2>
-            <button className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Clear history
+            <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-semibold">Recently Viewed</h2>
+          </div>
+          <EmptyGridPlaceholder count={6} />
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
+            <button
+              onClick={() => {
+                if (user) {
+                  // Navigate to full view
+                } else {
+                  setIsLoginModalOpen(true);
+                }
+              }}
+              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200"
+            >
+              See all
             </button>
           </div>
-          <EmptyGridPlaceholder count={4} />
         </section>
       </div>
     </div>

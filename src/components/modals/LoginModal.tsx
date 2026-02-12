@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { X, Eye, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,11 +15,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export function LoginModal() {
+  const navigate = useNavigate();
   const { isLoginModalOpen, setIsLoginModalOpen } = useApp();
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
+  const [museName, setMuseName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Reset to sign-in view whenever modal opens
@@ -26,8 +31,12 @@ export function LoginModal() {
     if (isLoginModalOpen) {
       setIsSignUp(false);
       setEmail("");
+      setMuseName("");
+      setMuseName("");
       setPassword("");
       setConfirmPassword("");
+      setShowPassword(false);
+      setShowConfirmPassword(false);
     }
   }, [isLoginModalOpen]);
 
@@ -37,6 +46,13 @@ export function LoginModal() {
 
     try {
       if (isSignUp) {
+        // Validate muse name
+        if (!museName.trim()) {
+          toast.error("Please enter your muse name");
+          setLoading(false);
+          return;
+        }
+
         // Validate password confirmation
         if (password !== confirmPassword) {
           toast.error("Passwords do not match");
@@ -48,6 +64,11 @@ export function LoginModal() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            data: {
+              muse_name: museName.trim(),
+            },
+          },
         });
 
         if (error) throw error;
@@ -72,6 +93,7 @@ export function LoginModal() {
         if (data.user) {
           toast.success("Welcome back!");
           setIsLoginModalOpen(false);
+          navigate("/");
         }
       }
     } catch (error: any) {
@@ -103,29 +125,70 @@ export function LoginModal() {
             />
           </div>
 
+          {isSignUp && (
+            <div className="space-y-2">
+              <Label htmlFor="museName">What is your muse name?</Label>
+              <Input
+                id="museName"
+                type="text"
+                placeholder="Your creative identity"
+                value={museName}
+                onChange={(e) => setMuseName(e.target.value)}
+                className="bg-secondary border-border"
+                required
+              />
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="bg-secondary border-border"
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-secondary border-border pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           {isSignUp && (
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="bg-secondary border-border"
-              />
+              <div className="relative">
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="bg-secondary border-border pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
           )}
 

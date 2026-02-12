@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus, FolderOpen, Lock, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,27 +14,56 @@ const projects = [
 ];
 
 export default function Workshelf() {
+    const [activeTab, setActiveTab] = useState<"finished" | "work-in-progress">("work-in-progress");
     const { setIsCreateClusterModalOpen } = useApp();
 
     return (
-        <div className="p-6">
+        <div className="p-6 pb-20">
             {/* Header */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center justify-between mb-6"
+                className="flex flex-col items-center justify-center text-center mb-8 relative"
             >
-                <div>
-                    <h1 className="text-2xl font-bold mb-1">My Workshelf</h1>
-                    <p className="text-muted-foreground">
-                        Manage your creative projects and collaborations
-                    </p>
+                <h1 className="text-3xl md:text-4xl font-light tracking-widest uppercase mb-4">
+                    MY WORKSHELF
+                </h1>
+                <p className="text-muted-foreground mb-6">
+                    Manage your creative projects and collaborations
+                </p>
+
+                {/* Toggle Menu */}
+                <div className="mb-8 w-full">
+                    <div className="grid grid-cols-2 bg-muted/30 p-1 rounded-xl">
+                        <button
+                            onClick={() => setActiveTab("finished")}
+                            className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeTab === "finished"
+                                ? "bg-white text-black shadow-sm"
+                                : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                                }`}
+                        >
+                            FINISHED
+                        </button>
+                        <button
+                            onClick={() => setActiveTab("work-in-progress")}
+                            className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg flex items-center justify-center gap-2 ${activeTab === "work-in-progress"
+                                ? "bg-white text-black shadow-sm"
+                                : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                                }`}
+                        >
+                            WORK IN PROGRESS
+                            <Lock className="h-3 w-3" />
+                        </button>
+                    </div>
                 </div>
-                <Button onClick={() => setIsCreateClusterModalOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    New Project
-                </Button>
             </motion.div>
+
+            {/* Section Heading */}
+            <div className="mb-6">
+                <h2 className="text-base md:text-lg font-semibold">
+                    {activeTab === "finished" ? "My finished projects" : "Brainstorming project ideas"}
+                </h2>
+            </div>
 
             {/* Projects Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

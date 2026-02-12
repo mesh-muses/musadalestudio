@@ -57,7 +57,7 @@ export default function Admin() {
                 if (!session) {
                     // Not logged in at all - redirect to home with message
                     toast.error("Please log in first");
-                    navigate("/home");
+                    navigate("/");
                     return;
                 }
 
@@ -209,7 +209,7 @@ export default function Admin() {
                             <Button
                                 variant="ghost"
                                 className="w-full justify-start gap-2 text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                                onClick={() => navigate("/home")}
+                                onClick={() => navigate("/")}
                             >
                                 <LogOut className="h-4 w-4" />
                                 Exit Admin
@@ -220,7 +220,7 @@ export default function Admin() {
             </aside>
 
             {/* Main Content */}
-            <main className="flex-1 p-8 overflow-y-auto">
+            <main className="flex-1 p-8 pb-20 overflow-y-auto">
                 <div className="max-w-5xl mx-auto">
                     <header className="flex items-center justify-between mb-8">
                         <div>

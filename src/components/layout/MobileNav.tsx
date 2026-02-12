@@ -1,11 +1,21 @@
-import { Home, BookOpen, FolderOpen, Grid3X3, User } from "lucide-react";
+import { Home, BookOpen, FolderOpen, Grid3X3, User, Settings, LogOut, Search, Library } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
+import { useProfile } from "@/contexts/ProfileContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const navItems = [
-  { icon: Home, label: "Home", path: "/home" },
+  { icon: Home, label: "Home", path: "/" },
   { icon: BookOpen, label: "About", path: "/about" },
   { icon: FolderOpen, label: "Gallery", path: "/gallery" },
   { icon: Grid3X3, label: "Calls", path: "/calls" },
@@ -14,72 +24,77 @@ const navItems = [
 export function MobileNav() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setIsLoginModalOpen, user } = useApp();
+  const { setIsLoginModalOpen, setIsSettingsModalOpen, user } = useApp();
+  const { profile } = useProfile();
 
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden">
-      <div className="flex items-center justify-between h-[64px] px-[20px]">
-        {/* First two items */}
-        <div className="flex items-center gap-[20px]">
-          {navItems.slice(0, 2).map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.path);
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-[5px] px-[10px] py-[10px] rounded-lg transition-colors",
-                  active ? "text-foreground" : "text-muted-foreground"
-                )}
-              >
-                <Icon className={cn("h-[25px] w-[25px]", active && "text-primary")} />
-                <span className="text-[12.5px] font-medium">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
+    <nav className="fixed bottom-[24px] left-[24px] right-[24px] z-50 rounded-xl border border-white/5 bg-background/80 backdrop-blur-md shadow-lg md:hidden">
+      <div className={`grid ${user ? 'grid-cols-5' : 'grid-cols-4'} items-center h-[64px] px-[8px]`}>
 
-        {/* Centered Sign In Button */}
-        {user ? (
-          <Button
-            onClick={() => navigate('/profile')}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 text-[12.5px] px-[20px] h-[45px] font-bold tracking-widest rounded-full"
-            size="icon"
+        {/* 1. About */}
+        <button
+          onClick={() => navigate("/about")}
+          className={cn(
+            "flex flex-col items-center justify-center gap-[3px] py-[8px] rounded-lg transition-colors",
+            isActive("/about") ? "text-foreground" : "text-muted-foreground"
+          )}
+        >
+          <BookOpen className={cn("h-[20px] w-[20px]", isActive("/about") && "text-primary")} />
+          <span className="text-[10px] font-medium">About</span>
+        </button>
+
+        {/* 2. Explore (Search) */}
+        <button
+          onClick={() => navigate("/search")}
+          className={cn(
+            "flex flex-col items-center justify-center gap-[3px] py-[8px] rounded-lg transition-colors",
+            isActive("/search") ? "text-foreground" : "text-muted-foreground"
+          )}
+        >
+          <Search className={cn("h-[20px] w-[20px]", isActive("/search") && "text-primary")} />
+          <span className="text-[10px] font-medium">Explore</span>
+        </button>
+
+        {/* 3. Gallery */}
+        <button
+          onClick={() => navigate("/gallery")}
+          className={cn(
+            "flex flex-col items-center justify-center gap-[3px] py-[8px] rounded-lg transition-colors",
+            isActive("/gallery") ? "text-foreground" : "text-muted-foreground"
+          )}
+        >
+          <FolderOpen className={cn("h-[20px] w-[20px]", isActive("/gallery") && "text-primary")} />
+          <span className="text-[10px] font-medium">Gallery</span>
+        </button>
+
+        {/* 4. Calls */}
+        <button
+          onClick={() => navigate("/calls")}
+          className={cn(
+            "flex flex-col items-center justify-center gap-[3px] py-[8px] rounded-lg transition-colors",
+            isActive("/calls") ? "text-foreground" : "text-muted-foreground"
+          )}
+        >
+          <Grid3X3 className={cn("h-[20px] w-[20px]", isActive("/calls") && "text-primary")} />
+          <span className="text-[10px] font-medium text-center leading-none px-1">Calls</span>
+        </button>
+
+        {/* 5. Workshelf (Only if logged in) */}
+        {user && (
+          <button
+            onClick={() => navigate("/workshelf")}
+            className={cn(
+              "flex flex-col items-center justify-center gap-[3px] py-[8px] rounded-lg transition-colors",
+              isActive("/workshelf") ? "text-foreground" : "text-muted-foreground"
+            )}
           >
-            <User className="h-[20px] w-[20px]" />
-          </Button>
-        ) : (
-          <Button
-            onClick={() => setIsLoginModalOpen(true)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 text-[12.5px] px-[20px] h-[45px] font-bold tracking-widest"
-          >
-            SIGN IN
-          </Button>
+            <Library className={cn("h-[20px] w-[20px]", isActive("/workshelf") && "text-primary")} />
+            <span className="text-[10px] font-medium">Workshelf</span>
+          </button>
         )}
 
-        {/* Last two items */}
-        <div className="flex items-center gap-[20px]">
-          {navItems.slice(2).map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.path);
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-[5px] px-[10px] py-[10px] rounded-lg transition-colors",
-                  active ? "text-foreground" : "text-muted-foreground"
-                )}
-              >
-                <Icon className={cn("h-[25px] w-[25px]", active && "text-primary")} />
-                <span className="text-[12.5px] font-medium">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
       </div>
     </nav>
   );

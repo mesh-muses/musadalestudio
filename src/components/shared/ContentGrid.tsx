@@ -15,20 +15,16 @@ export function ContentGrid({ children }: ContentGridProps) {
 
 export function EmptyGridPlaceholder({ count = 12 }: { count?: number }) {
   return (
-    <div className="masonry-grid">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
       {Array.from({ length: count }).map((_, i) => (
         <motion.div
           key={i}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.05 }}
-          className="masonry-item"
         >
-          <div 
-            className="bg-secondary/50 rounded-lg border border-border animate-pulse"
-            style={{ 
-              height: `${Math.floor(Math.random() * 200) + 150}px`,
-            }}
+          <div
+            className="bg-secondary/50 rounded-lg border border-border animate-pulse aspect-[3/4] md:aspect-[3/2]"
           />
         </motion.div>
       ))}

@@ -18,7 +18,7 @@ export default function Shop() {
   const [sortBy, setSortBy] = useState("Featured");
 
   return (
-    <div className="p-6">
+    <div className="p-6 pb-20">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -39,11 +39,10 @@ export default function Shop() {
             <button
               key={category}
               onClick={() => setActiveCategory(category)}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                activeCategory === category
+              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${activeCategory === category
                   ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-muted-foreground hover:text-foreground"
-              }`}
+                }`}
             >
               {category}
             </button>
@@ -95,7 +94,7 @@ export default function Shop() {
           <h2 className="text-lg font-semibold">All Products</h2>
           <p className="text-sm text-muted-foreground">128 items</p>
         </div>
-        
+
         {/* Product Cards Placeholder */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {Array.from({ length: 8 }).map((_, i) => (

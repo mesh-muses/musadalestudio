@@ -14,7 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          id: string
+          email: string
+          muse_name: string
+          photo_url: string | null
+          bio: string | null
+          bio_cta_text: string | null
+          bio_cta_url: string | null
+          location: string | null
+          social_links: Json
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          email: string
+          muse_name?: string
+          photo_url?: string | null
+          bio?: string | null
+          bio_cta_text?: string | null
+          bio_cta_url?: string | null
+          location?: string | null
+          social_links?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          email?: string
+          muse_name?: string
+          photo_url?: string | null
+          bio?: string | null
+          bio_cta_text?: string | null
+          bio_cta_url?: string | null
+          location?: string | null
+          social_links?: Json
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      follows: {
+        Row: {
+          id: string
+          follower_id: string
+          following_id: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          follower_id: string
+          following_id: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          follower_id?: string
+          following_id?: string
+          created_at?: string
+        }
+      }
+      projects: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          description: string | null
+          status: 'in_progress' | 'finished'
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          description?: string | null
+          status?: 'in_progress' | 'finished'
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string
+          description?: string | null
+          status?: 'in_progress' | 'finished'
+          created_at?: string
+          updated_at?: string
+        }
+      }
     }
     Views: {
       [_ in never]: never
@@ -26,6 +115,34 @@ export type Database = {
           plain_password: string
         }
         Returns: boolean
+      },
+      get_follower_count: {
+        Args: {
+          profile_id: string
+        }
+        Returns: number
+      },
+      get_following_count: {
+        Args: {
+          profile_id: string
+        }
+        Returns: number
+      },
+      get_projects_count: {
+        Args: {
+          profile_id: string
+        }
+        Returns: number
+      },
+      search_users_by_muse_name: {
+        Args: {
+          search_query: string
+        }
+        Returns: {
+          id: string
+          muse_name: string
+          photo_url: string | null
+        }[]
       }
     }
     Enums: {

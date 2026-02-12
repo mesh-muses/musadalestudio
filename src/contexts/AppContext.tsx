@@ -15,6 +15,8 @@ interface AppContextType {
   setIsSettingsModalOpen: (open: boolean) => void;
   isCommandPaletteOpen: boolean;
   setIsCommandPaletteOpen: (open: boolean) => void;
+  isFeatureGateModalOpen: boolean;
+  setIsFeatureGateModalOpen: (open: boolean) => void;
   user: User | null;
   session: Session | null;
   authLoading: boolean;
@@ -29,6 +31,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isCreateClusterModalOpen, setIsCreateClusterModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isFeatureGateModalOpen, setIsFeatureGateModalOpen] = useState(false);
 
   const { user, session, loading: authLoading } = useAuth();
 
@@ -47,6 +50,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setIsSettingsModalOpen,
         isCommandPaletteOpen,
         setIsCommandPaletteOpen,
+        isFeatureGateModalOpen,
+        setIsFeatureGateModalOpen,
         user,
         session,
         authLoading,

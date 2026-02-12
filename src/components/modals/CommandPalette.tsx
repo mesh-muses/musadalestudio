@@ -14,11 +14,11 @@ import {
 
 export function CommandPalette() {
   const navigate = useNavigate();
-  const { 
-    isCommandPaletteOpen, 
+  const {
+    isCommandPaletteOpen,
     setIsCommandPaletteOpen,
     setIsCreateClusterModalOpen,
-    setIsSettingsModalOpen 
+    setIsSettingsModalOpen
   } = useApp();
 
   const runCommand = (command: () => void) => {
@@ -31,9 +31,9 @@ export function CommandPalette() {
       <CommandInput placeholder="Type a command or search..." />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
-        
+
         <CommandGroup heading="Navigation">
-          <CommandItem onSelect={() => runCommand(() => navigate("/home"))}>
+          <CommandItem onSelect={() => runCommand(() => navigate("/"))}>
             <Home className="mr-2 h-4 w-4" />
             <span>Home</span>
           </CommandItem>

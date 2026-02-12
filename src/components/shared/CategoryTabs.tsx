@@ -57,7 +57,7 @@ export function CategoryTabs({ onCategoryChange }: CategoryTabsProps) {
           </button>
         ))}
       </div>
-      
+
       {/* Fade indicators */}
       <div className="absolute right-0 top-0 bottom-2 w-12 bg-gradient-to-l from-background to-transparent pointer-events-none" />
     </div>
