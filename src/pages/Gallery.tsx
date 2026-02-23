@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { CategoryTabs } from "@/components/shared/CategoryTabs";
+import { ExploreSearch } from "@/components/search/ExploreSearch";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
 import { useApp } from "@/contexts/AppContext";
 
@@ -17,6 +18,9 @@ export default function Gallery() {
         <h1 className="text-3xl md:text-4xl font-light tracking-widest text-center uppercase mb-8">
           GALLERY
         </h1>
+        <div className="mb-12 max-w-[1000px] mx-auto">
+          <ExploreSearch />
+        </div>
         <CategoryTabs />
       </motion.div>
 

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Cosmos.so Dark Theme Design System */
+/* mesh.muses Dark Theme Design System */
 
 @layer base {
   :root {
@@ -45,11 +45,11 @@
     --sidebar-border: 0 0% 12%;
     --sidebar-ring: 0 0% 30%;
 
-    /* Custom Cosmos tokens */
-    --cosmos-glow: 270 100% 70%;
-    --cosmos-surface: 0 0% 8%;
-    --cosmos-surface-hover: 0 0% 11%;
-    --cosmos-border-subtle: 0 0% 10%;
+    /* Custom mesh.muses tokens */
+    --mmuses-glow: 270 100% 70%;
+    --mmuses-surface: 0 0% 8%;
+    --mmuses-surface-hover: 0 0% 11%;
+    --mmuses-border-subtle: 0 0% 10%;
   }
 
   .light {
@@ -90,10 +90,10 @@
     --sidebar-border: 0 0% 90%;
     --sidebar-ring: 0 0% 4%;
 
-    --cosmos-glow: 270 100% 60%;
-    --cosmos-surface: 0 0% 96%;
-    --cosmos-surface-hover: 0 0% 92%;
-    --cosmos-border-subtle: 0 0% 92%;
+    --mmuses-glow: 270 100% 60%;
+    --mmuses-surface: 0 0% 96%;
+    --mmuses-surface-hover: 0 0% 92%;
+    --mmuses-border-subtle: 0 0% 92%;
   }
 }
 
@@ -144,15 +144,15 @@
 }
 
 @layer utilities {
-  .cosmos-glow {
-    box-shadow: 0 0 20px hsl(var(--cosmos-glow) / 0.15);
+  .mmuses-glow {
+    box-shadow: 0 0 20px hsl(var(--mmuses-glow) / 0.15);
   }
 
-  .cosmos-card {
+  .mmuses-card {
     @apply bg-card border border-border rounded-lg transition-all duration-200;
   }
 
-  .cosmos-card:hover {
+  .mmuses-card:hover {
     @apply border-muted-foreground/20;
   }
 
@@ -193,6 +193,7 @@
     scrollbar-width: none;
   }
 }
+
 /* Global Text Selection */
 ::selection {
   background-color: #52525b !important;

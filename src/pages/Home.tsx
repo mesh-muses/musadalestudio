@@ -125,11 +125,11 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Selected by Cosmos */}
+        {/* Selected by mesh.muses */}
         <section>
           <div className="flex items-center justify-between mb-[20px]">
             <div className="flex items-center gap-[10px]">
-              <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-semibold">Selected by Cosmos</h2>
+              <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-semibold">Selected by mesh.muses</h2>
               <span className="px-[10px] py-[2.5px] text-[10px] md:text-xs font-medium bg-secondary rounded-full">
                 New
               </span>
