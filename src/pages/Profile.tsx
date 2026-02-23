@@ -294,23 +294,23 @@ export default function Profile() {
 
 
       {/* Main Tabs (Toggle Menu) */}
-      <div className="mb-8">
-        <div className="grid grid-cols-2 bg-muted/30 p-1 rounded-xl">
+      <div className="mb-8 w-full max-w-md mx-auto">
+        <div className="grid grid-cols-2 bg-muted/30 rounded-xl h-9 md:h-10 items-center overflow-hidden p-0.5">
           {/* Dynamic tabs based on owner vs visitor view */}
           <button
             onClick={() => setActiveMainTab(isOwnProfile ? "MY WORKSHELF" : "WORKSHELF")}
-            className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeMainTab === (isOwnProfile ? "MY WORKSHELF" : "WORKSHELF")
-              ? "bg-white text-black shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+            className={`relative h-full px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeMainTab === (isOwnProfile ? "MY WORKSHELF" : "WORKSHELF")
+              ? "bg-white text-black shadow-sm rounded-md"
+              : "text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-md"
               }`}
           >
             {isOwnProfile ? "MY WORKSHELF" : "WORKSHELF"}
           </button>
           <button
             onClick={() => setActiveMainTab(isOwnProfile ? "MY CALLS" : "CALLS")}
-            className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeMainTab === (isOwnProfile ? "MY CALLS" : "CALLS")
-              ? "bg-white text-black shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+            className={`relative h-full px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeMainTab === (isOwnProfile ? "MY CALLS" : "CALLS")
+              ? "bg-white text-black shadow-sm rounded-lg"
+              : "text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg"
               }`}
           >
             {isOwnProfile ? "MY CALLS" : "CALLS"}

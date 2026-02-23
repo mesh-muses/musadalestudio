@@ -15,7 +15,6 @@ import Shop from "./pages/Shop";
 import Profile from "./pages/Profile";
 import Calls from "./pages/Calls";
 import Saved from "./pages/Saved";
-import Search from "./pages/Search";
 import Inbox from "./pages/Inbox";
 import Admin from "./pages/Admin";
 import Workshelf from "./pages/Workshelf";
@@ -53,7 +52,6 @@ const App = () => (
                         <Route path="/calls" element={<Calls />} />
                         <Route path="/workshelf" element={<Workshelf />} />
                         <Route path="/saved" element={<Saved />} />
-                        <Route path="/search" element={<Search />} />
                         <Route path="/inbox" element={<Inbox />} />
                         <Route path="/newproject" element={<NewProject />} />
                         <Route path="*" element={<NotFound />} />

@@ -57,11 +57,11 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
-        cosmos: {
-          glow: "hsl(var(--cosmos-glow))",
-          surface: "hsl(var(--cosmos-surface))",
-          "surface-hover": "hsl(var(--cosmos-surface-hover))",
-          "border-subtle": "hsl(var(--cosmos-border-subtle))",
+        mmuses: {
+          glow: "hsl(var(--mmuses-glow))",
+          surface: "hsl(var(--mmuses-surface))",
+          "surface-hover": "hsl(var(--mmuses-surface-hover))",
+          "border-subtle": "hsl(var(--mmuses-border-subtle))",
         },
         "brand-grey": "#999999",
       },

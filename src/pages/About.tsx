@@ -23,33 +23,62 @@ export default function About() {
     };
 
     return (
-        <div className="min-h-screen bg-background text-foreground selection:bg-cosmos-glow selection:text-white pb-20">
-            <div className="max-w-[1200px] mx-auto px-6 lg:px-10 pt-20 lg:pt-32">
+        <div className="min-h-screen bg-background text-foreground selection:bg-mmuses-glow selection:text-white pb-20">
+            {/* HERO SECTION */}
+            <motion.section
+                initial="initial"
+                animate="animate"
+                variants={fadeInUp}
+                className="pt-16 lg:pt-24 pb-12 lg:pb-20 overflow-hidden"
+            >
+                <div className="w-full flex flex-col md:flex-row items-center gap-12 lg:gap-0">
+                    {/* Text Side - Aligns with standard 1200px grid left side */}
+                    <div className="flex-1 w-full flex justify-end">
+                        <div className="w-full max-w-[1200px] mx-auto px-6 lg:px-10 flex flex-col justify-start">
+                            <div className="max-w-3xl">
+                                <h1 className="text-4xl md:text-6xl lg:text-8xl font-normal tracking-tight leading-[0.9] mb-8 lg:mb-12 max-w-4xl font-normal">
+                                    Ideas don’t fail. <br />
+                                    <span className="text-muted-foreground">They gather.</span>
+                                </h1>
+                                <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed font-light italic">
+                                    mesh.muses is built for creators who believe that art happens together — not alone, not rushed, and not for algorithms.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
 
-                {/* HERO SECTION */}
-                <motion.section
-                    initial="initial"
-                    animate="animate"
-                    variants={fadeInUp}
-                    className="mb-32 lg:mb-40"
-                >
-                    <h1 className="text-4xl md:text-6xl lg:text-8xl font-normal tracking-tight leading-[0.9] mb-8 lg:mb-12 max-w-4xl">
-                        Ideas don’t fail. <br />
-                        <span className="text-muted-foreground">They gather.</span>
-                    </h1>
-                    <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed font-light">
-                        mesh.muses is built for creators who believe that art happens together — not alone, not rushed, and not for algorithms.
-                    </p>
-                </motion.section>
+                    {/* Image Placeholder - Bleeds to right edge */}
+                    <motion.div
+                        initial={{ opacity: 0, x: 50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.2, duration: 0.8 }}
+                        className="w-full md:w-[55%] lg:w-[700px] shrink-0"
+                    >
+                        <div className="aspect-[4/3] md:aspect-[3/2] w-full rounded-l-xl md:rounded-l-[20px] bg-muted/5 border-y border-l border-white/5 flex items-center justify-center relative overflow-hidden group transition-all duration-700 hover:border-white/10 hover:bg-muted/10">
+                            <div className="absolute inset-0 bg-gradient-to-br from-mmuses-glow/5 to-transparent opacity-30 group-hover:opacity-50 transition-opacity duration-700" />
+                            <div className="relative z-10 text-center space-y-4">
+                                <div className="w-12 h-12 rounded-xl bg-white/5 mx-auto flex items-center justify-center border border-white/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-700">
+                                    <div className="w-6 h-6 border-2 border-dashed border-white/20 rounded" />
+                                </div>
+                                <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60 transition-colors duration-700 group-hover:text-muted-foreground">visual concepts</span>
+                            </div>
 
-                {/* WHAT IS MESH.MUSES? */}
-                <motion.section
-                    initial="initial"
-                    whileInView="animate"
-                    viewport={{ once: true }}
-                    variants={fadeInUp}
-                    className="mb-32 lg:mb-40 grid lg:grid-cols-12 gap-10"
-                >
+                            {/* Subtle scanline effect */}
+                            <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]" />
+                        </div>
+                    </motion.div>
+                </div>
+            </motion.section>
+
+            {/* WHAT IS MESH.MUSES? */}
+            <motion.section
+                initial="initial"
+                whileInView="animate"
+                viewport={{ once: true }}
+                variants={fadeInUp}
+                className="bg-muted/5 py-12 lg:py-20"
+            >
+                <div className="max-w-[1200px] mx-auto px-6 lg:px-10 grid lg:grid-cols-12 gap-10">
                     <div className="lg:col-span-5">
                         <h2 className="text-xs md:text-sm font-medium tracking-widest uppercase text-muted-foreground mb-4">The Studio</h2>
                         <h3 className="text-2xl md:text-3xl lg:text-5xl font-normal leading-tight">
@@ -101,20 +130,22 @@ export default function About() {
                             </div>
                         </motion.div>
                     </div>
-                </motion.section>
+                </div>
+            </motion.section>
 
-                {/* BREAKING DOWN "mesh.muses" */}
-                <motion.section
-                    initial="initial"
-                    whileInView="animate"
-                    viewport={{ once: true }}
-                    variants={staggerContainer}
-                    className="mb-32 lg:mb-40"
-                >
+            {/* BREAKING DOWN "mesh.muses" */}
+            <motion.section
+                initial="initial"
+                whileInView="animate"
+                viewport={{ once: true }}
+                variants={staggerContainer}
+                className="py-12 lg:py-20"
+            >
+                <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
                     <div className="grid md:grid-cols-2 gap-6 mb-8">
                         {/* Card One */}
                         <motion.div variants={fadeInUp}>
-                            <Card className="h-full bg-card/50 border-border/50 hover:border-cosmos-glow/30 transition-colors duration-500">
+                            <Card className="h-full bg-card/50 border-border/50 hover:border-mmuses-glow/30 transition-colors duration-500">
                                 <CardHeader>
                                     <CardTitle className="text-3xl font-normal font-serif italic lowercase">muses</CardTitle>
                                 </CardHeader>
@@ -128,7 +159,7 @@ export default function About() {
 
                         {/* Card Two */}
                         <motion.div variants={fadeInUp}>
-                            <Card className="h-full bg-card/50 border-border/50 hover:border-cosmos-glow/30 transition-colors duration-500 flex flex-col justify-center">
+                            <Card className="h-full bg-card/50 border-border/50 hover:border-mmuses-glow/30 transition-colors duration-500 flex flex-col justify-center">
                                 <CardHeader>
                                     <CardTitle className="text-3xl font-normal font-serif italic lowercase">mesh</CardTitle>
                                 </CardHeader>
@@ -152,10 +183,12 @@ export default function About() {
                             Every logged-in creator on mesh.muses is called a Muse — part of a growing family of creative inspiration, or sometimes, someone else’s inspiration to begin creating.
                         </p>
                     </motion.div>
-                </motion.section>
+                </div>
+            </motion.section>
 
-                {/* HOW IT WORKS */}
-                <section className="mb-32 lg:mb-40">
+            {/* HOW IT WORKS */}
+            <section className="bg-muted/5 py-12 lg:py-20">
+                <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
                     <motion.div
                         initial="initial"
                         whileInView="animate"
@@ -192,7 +225,7 @@ export default function About() {
 
                         {/* Card 7 - Special Styling */}
                         <motion.div variants={fadeInUp} className="h-full md:col-span-2 lg:col-span-3">
-                            <Card className="h-full bg-gradient-to-br from-secondary/20 to-cosmos-glow/5 border-border/40 hover:border-cosmos-glow/20 transition-all duration-300">
+                            <Card className="h-full bg-gradient-to-br from-secondary/20 to-mmuses-glow/5 border-border/40 hover:border-mmuses-glow/20 transition-all duration-300">
                                 <CardContent className="p-8 flex items-center justify-center h-full text-center">
                                     <p className="text-lg font-light leading-relaxed">
                                         Or wake up one weekend and decide to join hands with other creators on their project &gt;ᴗ&lt;
@@ -212,16 +245,18 @@ export default function About() {
                         Start anywhere. <br />
                         You’ll probably find yourself coming back — and starting again.
                     </motion.p>
-                </section>
+                </div>
+            </section>
 
-                {/* SO WHY MESH.MUSES? */}
-                <motion.section
-                    initial="initial"
-                    whileInView="animate"
-                    viewport={{ once: true }}
-                    variants={fadeInUp}
-                    className="mb-32 lg:mb-40 max-w-4xl text-left"
-                >
+            {/* SO WHY MESH.MUSES? */}
+            <motion.section
+                initial="initial"
+                whileInView="animate"
+                viewport={{ once: true }}
+                variants={fadeInUp}
+                className="py-12 lg:py-20"
+            >
+                <div className="max-w-[1200px] mx-auto px-6 lg:px-10 max-w-4xl text-left">
                     <h2 className="text-2xl md:text-3xl lg:text-5xl font-normal mb-8 leading-tight">
                         So why mesh.muses?
                     </h2>
@@ -237,30 +272,35 @@ export default function About() {
                             It’s about finding people who think like you, inspire you, and help bring to life that one idea sitting quietly in the back of your mind.
                         </p>
                     </div>
-                </motion.section>
+                </div>
+            </motion.section>
 
-                <motion.section
-                    initial="initial"
-                    whileInView="animate"
-                    viewport={{ once: true }}
-                    variants={fadeInUp}
-                    className="mb-32 lg:mb-40 flex flex-col items-center justify-center text-center py-20 rounded-3xl"
-                >
+            {/* BE THE NICHE */}
+            <motion.section
+                initial="initial"
+                whileInView="animate"
+                viewport={{ once: true }}
+                variants={fadeInUp}
+                className="bg-muted/5 py-12 lg:py-20 flex flex-col items-center justify-center text-center"
+            >
+                <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
                     <p className="text-2xl md:text-3xl text-muted-foreground mb-4">Find your niche?</p>
                     <p className="text-2xl md:text-3xl font-medium mb-4 text-muted-foreground">No.</p>
                     <p className="text-4xl md:text-6xl lg:text-9xl font-bold tracking-tighter text-white">
                         Be the niche.
                     </p>
-                </motion.section>
+                </div>
+            </motion.section>
 
-                {/* CTA SECTION */}
-                <motion.section
-                    initial="initial"
-                    whileInView="animate"
-                    viewport={{ once: true }}
-                    variants={fadeInUp}
-                    className="text-center max-w-3xl mx-auto mb-20"
-                >
+            {/* CTA SECTION */}
+            <motion.section
+                initial="initial"
+                whileInView="animate"
+                viewport={{ once: true }}
+                variants={fadeInUp}
+                className="py-12 lg:py-20 text-center"
+            >
+                <div className="max-w-3xl mx-auto px-6 lg:px-10">
                     <h2 className="text-2xl md:text-4xl font-normal mb-6">Be part of the studio.</h2>
                     <p className="text-xl text-muted-foreground font-light mb-10">
                         Whether you’re starting something new or looking to join hands — <br className="hidden md:block" />
@@ -276,9 +316,8 @@ export default function About() {
                     >
                         Start your project
                     </Button>
-                </motion.section>
-
-            </div>
+                </div>
+            </motion.section>
         </div>
     );
 }

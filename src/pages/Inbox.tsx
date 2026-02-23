@@ -82,8 +82,8 @@ export default function Inbox() {
                         INBOX
                     </h1>
 
-                    <div className="mb-8 w-full">
-                        <div className="grid grid-cols-2 bg-muted/30 p-1 rounded-xl">
+                    <div className="mb-8 w-full max-w-md mx-auto">
+                        <div className="grid grid-cols-2 bg-muted/30 rounded-xl h-9 md:h-10 items-center overflow-hidden p-0.5">
                             <button
                                 onClick={() => {
                                     setActiveTab("messages");
@@ -91,9 +91,9 @@ export default function Inbox() {
                                     setResults([]);
                                     setHasSearched(false);
                                 }}
-                                className={`relative py-3 text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeTab === "messages"
-                                        ? "bg-white text-black shadow-sm"
-                                        : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                                className={`relative h-full px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeTab === "messages"
+                                    ? "bg-white text-black shadow-sm rounded-md"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-md"
                                     }`}
                             >
                                 MESSAGES
@@ -105,9 +105,9 @@ export default function Inbox() {
                                     setResults([]);
                                     setHasSearched(false);
                                 }}
-                                className={`relative py-3 text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeTab === "notifications"
-                                        ? "bg-white text-black shadow-sm"
-                                        : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                                className={`relative h-full px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeTab === "notifications"
+                                    ? "bg-white text-black shadow-sm rounded-md"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-md"
                                     }`}
                             >
                                 NOTIFICATIONS
@@ -192,7 +192,7 @@ export default function Inbox() {
                         </div>
                     ) : loading ? (
                         <div className="flex items-center justify-center py-20 text-muted-foreground">
-                            Searching the cosmos...
+                            Searching mesh.muses...
                         </div>
                     ) : hasSearched && results.length === 0 ? (
                         <div className="py-20 text-center">

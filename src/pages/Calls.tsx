@@ -20,22 +20,22 @@ export default function Calls() {
         </h1>
 
         {/* Toggle Menu */}
-        <div className="mb-8 w-full">
-          <div className="grid grid-cols-2 bg-muted/30 p-1 rounded-xl">
+        <div className="mb-8 w-full max-w-md mx-auto">
+          <div className="grid grid-cols-2 bg-muted/30 rounded-xl h-9 md:h-10 items-center overflow-hidden p-0.5">
             <button
               onClick={() => setActiveTab("my-calls")}
-              className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeTab === "my-calls"
-                ? "bg-white text-black shadow-sm"
-                : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+              className={`relative h-full px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeTab === "my-calls"
+                ? "bg-white text-black shadow-sm rounded-md"
+                : "text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-md"
                 }`}
             >
               MY CALLS
             </button>
             <button
               onClick={() => setActiveTab("join-calls")}
-              className={`relative py-2 md:py-3 text-xs md:text-sm font-medium uppercase tracking-widest transition-all rounded-lg ${activeTab === "join-calls"
-                ? "bg-white text-black shadow-sm"
-                : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+              className={`relative h-full px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeTab === "join-calls"
+                ? "bg-white text-black shadow-sm rounded-lg"
+                : "text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg"
                 }`}
             >
               JOIN OTHER CALLS
