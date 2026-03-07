@@ -99,18 +99,26 @@
 
 @layer base {
   html {
-    font-size: 16px;
+    font-size: 80%;
+    /* Global 80% Scale (12.8px based on 16px) */
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden;
   }
 
   @media (max-width: 1024px) {
     html {
-      font-size: 14.4px;
+      font-size: 72%;
+      /* Proportional reduction for tablet */
     }
   }
 
   @media (max-width: 768px) {
     html {
-      font-size: 12.8px;
+      font-size: 64%;
+      /* Proportional reduction for mobile */
     }
   }
 
@@ -121,31 +129,47 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
+    width: 100% !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden;
+    position: relative;
   }
 
-  /* Custom scrollbar for dark theme */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  #root {
+    width: 100% !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
   }
+}
 
-  ::-webkit-scrollbar-track {
-    background: hsl(var(--background));
-  }
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
 
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted));
-    border-radius: 4px;
-  }
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
 
-  ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground));
-  }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
 }
 
 @layer utilities {
   .mmuses-glow {
-    box-shadow: 0 0 20px hsl(var(--mmuses-glow) / 0.15);
+    /* CLEAN RESET: Remove previous frame-glow shadow */
+    box-shadow: none !important;
   }
 
   .mmuses-card {
@@ -191,6 +215,24 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Responsive Column Height Reduction Utility */
+  @media (max-width: 1440px) and (max-aspect-ratio: 4/3) {
+    .responsive-column-height {
+      aspect-ratio: 16/7 !important;
+      min-height: auto !important;
+    }
+
+    .responsive-column-height-square {
+      aspect-ratio: 16/9 !important;
+      min-height: auto !important;
+    }
+
+    .responsive-column-height-tall {
+      aspect-ratio: 3/2 !important;
+      min-height: auto !important;
+    }
   }
 }
 

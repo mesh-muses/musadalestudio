@@ -21,12 +21,18 @@ export default function Home() {
           </div>
 
           <div className="mt-[30px] lg:mt-[60px] space-y-[16px] lg:space-y-[30px]">
-            <h1 className="text-[28px] md:text-[40px] lg:text-[55px] font-bold text-white leading-[1.1]">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-8xl font-normal tracking-tight leading-[0.9] text-white">
               What happens to <br /> ideas <br /> that never come to life?
             </h1>
-            <p className="text-[18px] md:text-[22px] lg:text-[25px] text-brand-grey leading-relaxed">
-              <span className="font-bold text-white">mesh.muses</span> is a studio that brings creators across diverse creative mediums together to find collaborators, work on projects, and turn unfinished ideas into something real.
+            <p className="text-base md:text-lg xl:text-2xl [@media(max-aspect-ratio:4/3)]:text-xl [@media(max-aspect-ratio:1/1)]:text-2xl font-light italic text-brand-grey leading-relaxed">
+              <span className="font-bold text-white not-italic">mesh.muses</span> is a studio that brings creators across diverse creative mediums together to find collaborators, work on projects, and turn unfinished ideas into something real.
             </p>
+            <button
+              onClick={() => navigate("/about")}
+              className="w-full lg:w-auto bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[0.875rem] h-[2.25rem] px-[1rem] tracking-widest transition-all active:scale-95"
+            >
+              KNOW MORE OF THE STUDIO
+            </button>
           </div>
         </div>
 
@@ -37,14 +43,9 @@ export default function Home() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="aspect-square w-full lg:h-[calc(100vh-220px)] lg:w-auto rounded-lg bg-gradient-to-br from-secondary/30 to-secondary/10 border border-border flex items-center justify-center"
+              className="aspect-square w-full lg:h-[calc(100vh-220px)] lg:w-auto rounded-lg bg-gradient-to-br from-secondary/30 to-secondary/10 border border-white/5 flex items-center justify-center overflow-hidden"
             >
-              <div className="text-center p-[40px]">
-                <div className="w-[60px] h-[60px] rounded-lg bg-muted/50 mx-auto mb-[20px] flex items-center justify-center">
-                  <div className="w-[40px] h-[40px] border-2 border-dashed border-muted-foreground/30 rounded" />
-                </div>
-                <p className="text-muted-foreground text-[16px]">Hero Section</p>
-              </div>
+              {/* CLEAN RESET: Removed development placeholder text */}
             </motion.div>
           </div>
         </div>
@@ -62,7 +63,7 @@ export default function Home() {
               }`}
           >
             <div
-              className={`text-[16px] md:text-[20px] lg:text-[25px] font-normal uppercase tracking-wider prose prose-invert max-w-none [&_h1]:text-white [&_h2]:text-white [&_p]:text-white ${section.alignment === 'center' ? '[&_*]:mx-auto' :
+              className={`text-xl md:text-2xl lg:text-3xl xl:text-5xl font-normal uppercase tracking-wider prose prose-invert max-w-none [&_h1]:text-white [&_h2]:text-white [&_p]:text-white ${section.alignment === 'center' ? '[&_*]:mx-auto' :
                 section.alignment === 'right' ? '[&_*]:ml-auto' : ''
                 }`}
               dangerouslySetInnerHTML={{ __html: section.title }}
@@ -85,7 +86,7 @@ export default function Home() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.1 }}
-                    className="aspect-[3/4] md:aspect-[3/2] w-full rounded-lg overflow-hidden border border-border bg-secondary/10 group cursor-pointer"
+                    className="aspect-[3/4] md:aspect-[3/2] w-full rounded-lg overflow-hidden border border-border bg-secondary/10 group cursor-pointer responsive-column-height-tall"
                   >
                     <img
                       src={url}
@@ -103,7 +104,7 @@ export default function Home() {
         {/* For You Section */}
         <section>
           <div className="flex items-center justify-between mb-[20px]">
-            <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-normal uppercase tracking-wider">
+            <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-normal uppercase tracking-wider">
               <span className="text-white">GALLERY — </span>
               <span className="text-brand-grey">VIEW OTHERS' MASTERPIECES</span>
             </h2>
@@ -129,7 +130,7 @@ export default function Home() {
         <section>
           <div className="flex items-center justify-between mb-[20px]">
             <div className="flex items-center gap-[10px]">
-              <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-semibold">Selected by mesh.muses</h2>
+              <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Selected by mesh.muses</h2>
               <span className="px-[10px] py-[2.5px] text-[10px] md:text-xs font-medium bg-secondary rounded-full">
                 New
               </span>
@@ -155,7 +156,7 @@ export default function Home() {
         {/* Recently Viewed */}
         <section>
           <div className="flex items-center justify-between mb-[20px]">
-            <h2 className="text-[16px] md:text-[20px] lg:text-[25px] font-semibold">Recently Viewed</h2>
+            <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Recently Viewed</h2>
           </div>
           <EmptyGridPlaceholder count={6} />
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">

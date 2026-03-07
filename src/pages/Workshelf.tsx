@@ -25,7 +25,7 @@ export default function Workshelf() {
                 animate={{ opacity: 1, y: 0 }}
                 className="flex flex-col items-center justify-center text-center mb-8 relative"
             >
-                <h1 className="text-3xl md:text-4xl font-light tracking-widest uppercase mb-4">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-widest uppercase mb-4">
                     MY WORKSHELF
                 </h1>
                 <p className="text-muted-foreground mb-6">
@@ -60,7 +60,7 @@ export default function Workshelf() {
 
             {/* Section Heading */}
             <div className="mb-6">
-                <h2 className="text-base md:text-lg font-semibold">
+                <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">
                     {activeTab === "finished" ? "My finished projects" : "Brainstorming project ideas"}
                 </h2>
             </div>
@@ -75,7 +75,7 @@ export default function Workshelf() {
                         transition={{ delay: i * 0.05 }}
                         className="group cursor-pointer"
                     >
-                        <div className="relative aspect-[4/3] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden group-hover:border-muted-foreground/50 transition-all">
+                        <div className="relative aspect-[4/3] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden group-hover:border-muted-foreground/50 transition-all responsive-column-height-square">
                             {/* Placeholder Grid */}
                             <div className="absolute inset-0 grid grid-cols-2 gap-1 p-2 opacity-50">
                                 {Array.from({ length: 4 }).map((_, j) => (
@@ -120,7 +120,7 @@ export default function Workshelf() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: projects.length * 0.05 }}
                     onClick={() => setIsCreateClusterModalOpen(true)}
-                    className="aspect-[4/3] rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground"
+                    className="aspect-[4/3] rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground responsive-column-height-square"
                 >
                     <Plus className="h-8 w-8" />
                     <span className="text-sm font-medium">Create Project</span>

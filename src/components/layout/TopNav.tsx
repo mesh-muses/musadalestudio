@@ -41,18 +41,18 @@ export function TopNav({ className }: TopNavProps) {
       layout
       transition={{ duration: 0.4, ease: "easeInOut" }}
       className={cn(
-        "fixed top-[24px] left-[24px] right-[24px] p-[16px] lg:p-[20px] z-[60] transition-all duration-300 rounded-xl border border-white/5",
+        "fixed top-[1.5rem] left-[2rem] right-[2rem] p-[1rem] lg:p-[1.25rem] z-[60] transition-all duration-300 rounded-xl border border-white/5",
         isScrolled
           ? "bg-background/80 backdrop-blur-md shadow-lg"
           : "bg-background/40 backdrop-blur-sm",
         className
       )}
     >
-      <div className="max-w-[1920px] mx-auto flex items-center justify-between">
+      <div className="max-w-[120rem] mx-auto flex items-center justify-between">
         <motion.div
           layout
           onClick={() => navigate("/")}
-          className="cursor-pointer h-[32px] md:h-[40px] lg:h-[50px] -my-2 lg:-my-2.5 flex items-center"
+          className="cursor-pointer h-[2rem] md:h-[2.5rem] lg:h-[3.125rem] -my-2 lg:-my-2.5 flex items-center"
         >
           <img
             src="/mm_typo.png"
@@ -105,7 +105,7 @@ export function TopNav({ className }: TopNavProps) {
                 </button>
                 <Button
                   onClick={() => navigate("/newproject")}
-                  className="bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-9 px-4 tracking-widest"
+                  className="bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[0.875rem] h-[2.25rem] px-[1rem] tracking-widest"
                 >
                   START A PROJECT
                 </Button>
@@ -117,9 +117,9 @@ export function TopNav({ className }: TopNavProps) {
             <Button
               variant="ghost"
               onClick={() => navigate("/inbox")}
-              className="rounded-full hover:bg-white/10 flex items-center justify-center p-0 w-8 h-8 lg:w-9 lg:h-9"
+              className="rounded-full hover:bg-white/10 flex items-center justify-center p-0 w-[2.25rem] h-[2.25rem] lg:w-[2.75rem] lg:h-[2.75rem]"
             >
-              <Inbox className="w-6 h-6 lg:w-7 lg:h-7 text-white" strokeWidth={2.5} />
+              <Inbox className="w-[1.875rem] h-[1.875rem] lg:w-[2.1875rem] lg:h-[2.1875rem] text-white" strokeWidth={2.5} />
             </Button>
           )}
           {user ? (
@@ -128,7 +128,7 @@ export function TopNav({ className }: TopNavProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full w-8 h-8 lg:w-9 lg:h-9 bg-white/10 hover:bg-white/20 overflow-hidden p-0"
+                  className="rounded-full w-[2rem] h-[2rem] lg:w-[2.25rem] lg:h-[2.25rem] bg-white/10 hover:bg-white/20 overflow-hidden p-0"
                 >
                   {profile?.photo_url ? (
                     <img
@@ -137,11 +137,11 @@ export function TopNav({ className }: TopNavProps) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <User className="w-4 h-4 lg:w-[18px] lg:h-[18px] text-white" />
+                    <User className="w-[1rem] h-[1rem] lg:w-[1.125rem] lg:h-[1.125rem] text-white" />
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" sideOffset={12} className="w-[240px] z-[100]">
+              <DropdownMenuContent align="end" sideOffset={12} className="w-[15rem] z-[100]">
                 <div className="flex flex-col space-y-1 p-2">
                   <p className="text-sm font-medium">{user.email}</p>
                   <p className="text-xs text-muted-foreground">Manage your account</p>
