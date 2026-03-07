@@ -15,7 +15,7 @@ export default function Gallery() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6"
       >
-        <h1 className="text-3xl md:text-4xl font-light tracking-widest text-center uppercase mb-8">
+        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-widest text-center uppercase mb-8">
           GALLERY
         </h1>
         <div className="mb-12 max-w-[1000px] mx-auto">
@@ -27,7 +27,7 @@ export default function Gallery() {
       {/* Featured Section */}
       <section className="mb-10">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base md:text-lg font-semibold">Trending Now</h2>
+          <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Trending Now</h2>
         </div>
         <EmptyGridPlaceholder count={6} />
         <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
@@ -40,7 +40,7 @@ export default function Gallery() {
       {/* Curated Collections */}
       <section className="mb-10">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base md:text-lg font-semibold">Curated Collections</h2>
+          <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Curated Collections</h2>
         </div>
 
         {/* Collection Cards */}
@@ -80,7 +80,7 @@ export default function Gallery() {
       {/* Popular This Week */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base md:text-lg font-semibold">Popular This Week</h2>
+          <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Popular This Week</h2>
         </div>
         <EmptyGridPlaceholder count={6} />
         <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">

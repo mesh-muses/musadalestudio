@@ -206,7 +206,7 @@ export default function Profile() {
 
           {/* Profile Info - Moves to next row on mobile via col-span-2 */}
           <div className="col-span-2 mt-4 md:mt-0 md:flex-1">
-            <h1 className="text-2xl md:text-3xl font-bold mb-1">{profile.muse_name || "Anonymous Muse"}</h1>
+            <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1">{profile.muse_name || "Anonymous Muse"}</h1>
             {/* Only show email for own profile */}
             {isOwnProfile && profile.email && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
@@ -217,7 +217,7 @@ export default function Profile() {
 
             {profile.bio && (
               <div className="mb-3">
-                <p className="text-base leading-relaxed">{profile.bio}</p>
+                <p className="text-base md:text-lg leading-relaxed font-light">{profile.bio}</p>
                 {profile.bio_cta_text && profile.bio_cta_url && (
                   <a
                     href={profile.bio_cta_url}

@@ -17,7 +17,7 @@ export default function Saved() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6"
       >
-        <h1 className="text-2xl font-bold mb-1">Saved</h1>
+        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-widest text-center uppercase mb-8">Saved</h1>
         <p className="text-muted-foreground">
           Your bookmarked inspiration all in one place
         </p>
@@ -46,7 +46,7 @@ export default function Saved() {
       {/* Content */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">All Saved Items</h2>
+          <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">All Saved Items</h2>
           <button className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             Manage
           </button>

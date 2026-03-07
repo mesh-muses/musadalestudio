@@ -25,7 +25,7 @@ export default function Shop() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6"
       >
-        <h1 className="text-2xl font-bold mb-4">Shop</h1>
+        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-widest text-center uppercase mb-8">Shop</h1>
         <p className="text-muted-foreground">
           Premium design resources curated by creators
         </p>
@@ -40,8 +40,8 @@ export default function Shop() {
               key={category}
               onClick={() => setActiveCategory(category)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${activeCategory === category
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-muted-foreground hover:text-foreground"
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-muted-foreground hover:text-foreground"
                 }`}
             >
               {category}
@@ -91,7 +91,7 @@ export default function Shop() {
       {/* Products Grid */}
       <section className="mb-10">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">All Products</h2>
+          <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">All Products</h2>
           <p className="text-sm text-muted-foreground">128 items</p>
         </div>
 

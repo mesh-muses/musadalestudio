@@ -1,4 +1,4 @@
-import { Home, BookOpen, FolderOpen, Grid3X3, User, Settings, LogOut, Search, Library, Plus } from "lucide-react";
+import { Home, BookOpen, FolderOpen, Orbit, User, Settings, LogOut, Search, Library, Plus } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { useProfile } from "@/contexts/ProfileContext";
@@ -18,7 +18,7 @@ const navItems = [
   { icon: Home, label: "Home", path: "/" },
   { icon: BookOpen, label: "About", path: "/about" },
   { icon: FolderOpen, label: "Gallery", path: "/gallery" },
-  { icon: Grid3X3, label: "Calls", path: "/calls" },
+  { icon: Orbit, label: "Calls", path: "/calls" },
 ];
 
 export function MobileNav() {
@@ -30,73 +30,72 @@ export function MobileNav() {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="fixed bottom-[24px] left-[24px] right-[24px] z-50 rounded-xl border border-white/5 bg-background/80 backdrop-blur-md shadow-lg xl:hidden">
-      <div className={`grid ${user ? 'grid-cols-5' : 'grid-cols-4'} items-center h-[64px] px-[4px]`}>
-        {/* 1. About */}
-        <button
-          onClick={() => navigate("/about")}
-          className={cn(
-            "flex flex-col items-center justify-center gap-[3px] py-[4px] rounded-lg transition-colors",
-            isActive("/about") ? "text-foreground" : "text-muted-foreground"
-          )}
-        >
-          <BookOpen className={cn("h-[20px] w-[20px]", isActive("/about") && "text-primary")} />
-          <span className="text-[9px] md:text-[10px] font-medium">About</span>
-        </button>
-
-        {/* 2. Explore Gallery */}
-        <button
-          onClick={() => navigate("/gallery")}
-          className={cn(
-            "flex flex-col items-center justify-center gap-[3px] py-[4px] rounded-lg transition-colors",
-            isActive("/gallery") ? "text-foreground" : "text-muted-foreground"
-          )}
-        >
-          <FolderOpen className={cn("h-[20px] w-[20px]", isActive("/gallery") && "text-primary")} />
-          <span className="text-[9px] md:text-[10px] font-medium text-center leading-none">Explore <br className="md:hidden" /> Gallery</span>
-        </button>
-
-        {/* 3. New Project (+) - Center */}
-        <button
-          onClick={() => {
-            if (user) navigate("/newproject");
-            else setIsLoginModalOpen(true);
-          }}
-          className="flex flex-col items-center justify-center gap-[2px] -mt-1"
-        >
-          <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.3)] hover:scale-110 active:scale-90 transition-all">
-            <Plus className="h-[18px] w-[18px] text-black stroke-[3px]" />
-          </div>
-          <span className="text-[9px] md:text-[10px] font-medium text-foreground whitespace-nowrap">New project</span>
-        </button>
-
-        {/* 4. Calls */}
-        <button
-          onClick={() => navigate("/calls")}
-          className={cn(
-            "flex flex-col items-center justify-center gap-[3px] py-[4px] rounded-lg transition-colors",
-            isActive("/calls") ? "text-foreground" : "text-muted-foreground"
-          )}
-        >
-          <Grid3X3 className={cn("h-[20px] w-[20px]", isActive("/calls") && "text-primary")} />
-          <span className="text-[9px] md:text-[10px] font-medium text-center leading-none px-1">Calls</span>
-        </button>
-
-        {/* 5. Workshelf (Only if logged in) */}
-        {user && (
+    <div className="fixed bottom-0 left-0 right-0 z-50 xl:hidden">
+      <nav className="w-[75%] [@media(max-aspect-ratio:4/3)]:w-[82%] [@media(max-aspect-ratio:1/1)]:w-[88%] mx-auto mb-[1.5rem] rounded-xl border border-white/5 bg-background/80 backdrop-blur-md shadow-lg">
+        <div className="flex items-center justify-between h-[4rem] px-[2.5rem] [@media(max-aspect-ratio:4/3)]:px-[3rem] [@media(max-aspect-ratio:1/1)]:px-[3.5rem]">
+          {/* 1. About */}
           <button
-            onClick={() => navigate("/workshelf")}
+            onClick={() => navigate("/about")}
             className={cn(
-              "flex flex-col items-center justify-center gap-[3px] py-[4px] rounded-lg transition-colors",
-              isActive("/workshelf") ? "text-foreground" : "text-muted-foreground"
+              "flex items-center justify-center transition-colors",
+              isActive("/about") ? "text-foreground" : "text-muted-foreground"
             )}
           >
-            <Library className={cn("h-[20px] w-[20px]", isActive("/workshelf") && "text-primary")} />
-            <span className="text-[9px] md:text-[10px] font-medium">Workshelf</span>
+            <BookOpen className={cn("h-[1.75rem] w-[1.75rem]", isActive("/about") && "text-primary")} />
           </button>
-        )}
-      </div>
 
-    </nav>
+          {/* 2. Explore Gallery */}
+          <button
+            onClick={() => navigate("/gallery")}
+            className={cn(
+              "flex items-center justify-center transition-colors",
+              isActive("/gallery") ? "text-foreground" : "text-muted-foreground"
+            )}
+          >
+            <FolderOpen className={cn("h-[1.75rem] w-[1.75rem]", isActive("/gallery") && "text-primary")} />
+          </button>
+
+          {/* 3. New Project (+ CREATE) - Center */}
+          <button
+            onClick={() => {
+              if (user) navigate("/newproject");
+              else setIsLoginModalOpen(true);
+            }}
+            className="h-[2.75rem] px-[1rem] rounded-xl bg-white flex items-center justify-center hover:scale-110 active:scale-90 transition-all font-sans"
+          >
+            <span className="uppercase font-medium text-[1.25rem] tracking-widest text-black whitespace-nowrap leading-none pt-0.5">
+              CREATE
+            </span>
+          </button>
+
+          {/* 4. Calls */}
+          <button
+            onClick={() => navigate("/calls")}
+            className={cn(
+              "flex items-center justify-center transition-colors",
+              isActive("/calls") ? "text-foreground" : "text-muted-foreground"
+            )}
+          >
+            <Orbit className={cn("h-[1.75rem] w-[1.75rem]", isActive("/calls") && "text-primary")} />
+          </button>
+
+          {/* 5. Workshelf (Only if logged in) or Spacer */}
+          {user ? (
+            <button
+              onClick={() => navigate("/workshelf")}
+              className={cn(
+                "flex items-center justify-center transition-colors",
+                isActive("/workshelf") ? "text-foreground" : "text-muted-foreground"
+              )}
+            >
+              <Library className={cn("h-[1.75rem] w-[1.75rem]", isActive("/workshelf") && "text-primary")} />
+            </button>
+          ) : (
+            <div className="w-[1.75rem]" aria-hidden="true" />
+          )}
+        </div>
+
+      </nav>
+    </div>
   );
 }

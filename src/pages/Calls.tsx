@@ -15,7 +15,7 @@ export default function Calls() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6"
       >
-        <h1 className="text-3xl md:text-4xl font-light tracking-widest text-center uppercase mb-8">
+        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-widest text-center uppercase mb-8">
           {activeTab === "my-calls" ? "MY CALLS FOR MUSES" : "JOIN OTHER MUSES' PROJECTS"}
         </h1>
 
@@ -68,7 +68,7 @@ export default function Calls() {
           {/* Featured Section */}
           <section className="mb-10">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base md:text-lg font-semibold">Active Calls</h2>
+              <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Active Calls</h2>
             </div>
             <EmptyGridPlaceholder count={6} />
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
@@ -81,7 +81,7 @@ export default function Calls() {
           {/* Recommended for You */}
           <section className="mb-10">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base md:text-lg font-semibold">Recommended for You</h2>
+              <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Recommended for You</h2>
             </div>
 
             {/* Collection Cards */}
@@ -94,7 +94,7 @@ export default function Calls() {
                   transition={{ delay: i * 0.1 }}
                   className="group cursor-pointer"
                 >
-                  <div className="aspect-[3/4] md:aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden">
+                  <div className="aspect-[3/4] md:aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden responsive-column-height-tall">
                     <div className="w-full h-full animate-pulse" />
                   </div>
                   <h3 className="font-medium group-hover:text-primary transition-colors">{title}</h3>
@@ -121,7 +121,7 @@ export default function Calls() {
           {/* Closing Soon */}
           <section>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base md:text-lg font-semibold">Closing Soon</h2>
+              <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Closing Soon</h2>
             </div>
             <EmptyGridPlaceholder count={6} />
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
