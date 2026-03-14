@@ -2,6 +2,14 @@ import React, { createContext, useContext, useState, ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { User, Session } from "@supabase/supabase-js";
 
+export type WorkshelfItem = {
+  id: string;
+  name: string;
+  count: number;
+  isPrivate: boolean;
+  type: "project" | "cluster";
+};
+
 interface AppContextType {
   theme: "dark" | "light";
   setTheme: (theme: "dark" | "light") => void;
@@ -17,6 +25,8 @@ interface AppContextType {
   setIsCommandPaletteOpen: (open: boolean) => void;
   isFeatureGateModalOpen: boolean;
   setIsFeatureGateModalOpen: (open: boolean) => void;
+  workshelfItems: WorkshelfItem[];
+  addWorkshelfItem: (item: WorkshelfItem) => void;
   user: User | null;
   session: Session | null;
   authLoading: boolean;
@@ -32,6 +42,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isFeatureGateModalOpen, setIsFeatureGateModalOpen] = useState(false);
+  const [workshelfItems, setWorkshelfItems] = useState<WorkshelfItem[]>([]);
+
+  const addWorkshelfItem = (item: WorkshelfItem) => {
+    setWorkshelfItems((prev) => [item, ...prev]);
+  };
 
   const { user, session, loading: authLoading } = useAuth();
 
@@ -52,6 +67,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setIsCommandPaletteOpen,
         isFeatureGateModalOpen,
         setIsFeatureGateModalOpen,
+        workshelfItems,
+        addWorkshelfItem,
         user,
         session,
         authLoading,

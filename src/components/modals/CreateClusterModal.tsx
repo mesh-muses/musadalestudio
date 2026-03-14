@@ -15,16 +15,25 @@ import {
 } from "@/components/ui/dialog";
 
 export function CreateClusterModal() {
-  const { isCreateClusterModalOpen, setIsCreateClusterModalOpen } = useApp();
+  const { isCreateClusterModalOpen, setIsCreateClusterModalOpen, addWorkshelfItem } = useApp();
   const [name, setName] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Visual only - no actual creation
-    setIsCreateClusterModalOpen(false);
-    setName("");
-    setIsPrivate(false);
+
+    if (name.trim()) {
+      addWorkshelfItem({
+        id: Math.random().toString(36).substr(2, 9),
+        name: name.trim(),
+        count: 0,
+        isPrivate: isPrivate,
+        type: "cluster",
+      });
+      setIsCreateClusterModalOpen(false);
+      setName("");
+      setIsPrivate(false);
+    }
   };
 
   return (

@@ -15,7 +15,7 @@ export default function Calls() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-6"
       >
-        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-widest text-center uppercase mb-8">
+        <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-light tracking-widest text-center uppercase mb-8">
           {activeTab === "my-calls" ? "MY CALLS FOR MUSES" : "JOIN OTHER MUSES' PROJECTS"}
         </h1>
 
@@ -94,7 +94,7 @@ export default function Calls() {
                   transition={{ delay: i * 0.1 }}
                   className="group cursor-pointer"
                 >
-                  <div className="aspect-[3/4] md:aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden responsive-column-height-tall">
+                  <div className="aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden responsive-column-height-tall">
                     <div className="w-full h-full animate-pulse" />
                   </div>
                   <h3 className="font-medium group-hover:text-primary transition-colors">{title}</h3>

@@ -1,77 +1,255 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Bold, Italic, Underline, Palette, Type } from "lucide-react";
+import { Bold, Italic, Underline, List, ListOrdered, Type } from "lucide-react";
 
 interface RichTextEditorProps {
     value: string;
     onChange: (value: string) => void;
     placeholder?: string;
+    seamless?: boolean;
 }
 
-export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorProps) {
+export function RichTextEditor({ value, onChange, placeholder, seamless }: RichTextEditorProps) {
     const editorRef = useRef<HTMLDivElement>(null);
     const lastValueRef = useRef(value);
+    const savedRangeRef = useRef<Range | null>(null);
+    const isInternalUpdateRef = useRef(false);
+    const isInteractingRef = useRef(false);
     const [isEmpty, setIsEmpty] = React.useState(!value || value === "<br>" || value === "<div><br></div>");
+    const [activeType, setActiveType] = React.useState("3");
 
-    // Set initial content
-    useEffect(() => {
-        if (editorRef.current) {
-            editorRef.current.innerHTML = value;
-        }
-    }, []);
-
-    // Handle external updates (like switching sections)
+    // Sync content with external updates
     useEffect(() => {
         const editor = editorRef.current;
         if (!editor) return;
 
-        // Check if the external value is actually different from current DOM
-        // and also different from the last value we broadcasted.
-        if (value !== lastValueRef.current && editor.innerHTML !== value) {
-            editor.innerHTML = value;
+        // Initialize or update if external value differs from last known value
+        if (value !== lastValueRef.current || editor.innerHTML === "") {
+            // Only update if the actual visible content is different
+            if (editor.innerHTML !== value) {
+                editor.innerHTML = value || "<div><br></div>";
+                setIsEmpty(!value || value === "<br>" || value === "<div><br></div>");
+            }
             lastValueRef.current = value;
-            setIsEmpty(!value || value === "<br>" || value === "<div><br></div>");
         }
+        isInternalUpdateRef.current = false;
     }, [value]);
+
+    const detectActiveStyle = useCallback(() => {
+        if (!editorRef.current) return;
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) return;
+
+        const range = selection.getRangeAt(0);
+        if (!editorRef.current.contains(range.commonAncestorContainer)) return;
+
+        // Manually traverse up from selection to find font size
+        let node: Node | null = selection.focusNode;
+        let sizeFound = "3";
+
+        while (node && node !== editorRef.current) {
+            if (node instanceof HTMLElement && node.tagName === "FONT") {
+                const size = node.getAttribute("size");
+                if (size) {
+                    sizeFound = size;
+                    break;
+                }
+            }
+            node = node.parentNode;
+        }
+
+        setActiveType(sizeFound);
+    }, []);
+
+    // Selection management
+    const saveSelection = useCallback(() => {
+        const selection = window.getSelection();
+        if (selection && selection.rangeCount > 0) {
+            const range = selection.getRangeAt(0);
+            if (editorRef.current?.contains(range.commonAncestorContainer)) {
+                savedRangeRef.current = range.cloneRange();
+                detectActiveStyle();
+            }
+        }
+    }, [detectActiveStyle]);
+
+    const restoreSelection = useCallback(() => {
+        if (savedRangeRef.current) {
+            const selection = window.getSelection();
+            if (selection) {
+                selection.removeAllRanges();
+                selection.addRange(savedRangeRef.current);
+            }
+        }
+    }, []);
+
+    // Listen for selection changes globally
+    useEffect(() => {
+        const handleSelectionChange = () => {
+            // Detect style if the selection is inside our editor, 
+            // regardless of activeElement (for smooth updates while clicking toolbar)
+            const selection = window.getSelection();
+            if (selection && selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                if (editorRef.current?.contains(range.commonAncestorContainer)) {
+                    detectActiveStyle();
+                    // Don't auto-save selection here if we are interacting with toolbar
+                    if (!isInteractingRef.current) {
+                        savedRangeRef.current = range.cloneRange();
+                    }
+                }
+            }
+        };
+
+        document.addEventListener("selectionchange", handleSelectionChange);
+        return () => document.removeEventListener("selectionchange", handleSelectionChange);
+    }, [detectActiveStyle]);
 
     const handleInput = () => {
         const editor = editorRef.current;
         if (!editor) return;
 
         const html = editor.innerHTML;
-        // Optimization: only broadcast if the content actually changed
         if (html !== lastValueRef.current) {
             lastValueRef.current = html;
+            isInternalUpdateRef.current = true;
             onChange(html);
         }
         setIsEmpty(!html || html === "<br>" || html === "<div><br></div>");
     };
 
     const execCommand = (e: React.MouseEvent | React.ChangeEvent<any>, command: string, cmdValue?: string) => {
-        if ('preventDefault' in e) e.preventDefault();
+        if (e.type === 'change') {
+            restoreSelection();
+        } else if ('preventDefault' in e) {
+            e.preventDefault();
+        }
 
         document.execCommand(command, false, cmdValue);
         handleInput();
 
-        // Use requestAnimationFrame to ensure focus happens after DOM cycles
         requestAnimationFrame(() => {
             editorRef.current?.focus();
+            saveSelection();
         });
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        const selection = window.getSelection();
+        if (!selection || !selection.focusNode) return;
+
+        if (e.key === " ") {
+            const text = selection.focusNode.textContent || "";
+            const offset = selection.focusOffset;
+
+            // Handle bullet point auto-formatting: "- "
+            if (offset === 1 && text.startsWith("-")) {
+                e.preventDefault();
+                const range = selection.getRangeAt(0);
+                range.setStart(selection.focusNode, 0);
+                range.setEnd(selection.focusNode, 1);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                document.execCommand("delete", false);
+                document.execCommand("insertUnorderedList", false);
+                handleInput();
+            }
+            // Handle numbered list auto-formatting: "1. "
+            else if (offset === 2 && text.startsWith("1.")) {
+                e.preventDefault();
+                const range = selection.getRangeAt(0);
+                range.setStart(selection.focusNode, 0);
+                range.setEnd(selection.focusNode, 2);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                document.execCommand("delete", false);
+                document.execCommand("insertOrderedList", false);
+                handleInput();
+            }
+        } else if (e.key === "Backspace") {
+            let node: Node | null = selection.focusNode;
+            // Walk up to find a LI ancestor
+            while (node && node !== editorRef.current) {
+                if (node.nodeName === "LI") {
+                    const li = node as HTMLElement;
+                    const isEmpty = li.textContent === "" || li.innerHTML === "<br>" || li.innerHTML === "";
+
+                    if (isEmpty) {
+                        e.preventDefault();
+
+                        const list = li.parentElement; // UL or OL
+                        if (!list) break;
+
+                        // Create a plain div to replace the LI
+                        const div = document.createElement("div");
+                        div.appendChild(document.createElement("br"));
+
+                        // Handle inserting the new div relative to the list
+                        if (list.children.length === 1) {
+                            list.parentNode?.insertBefore(div, list);
+                            list.remove();
+                        } else {
+                            const liIndex = Array.from(list.children).indexOf(li);
+                            li.remove();
+                            if (liIndex === 0) {
+                                list.parentNode?.insertBefore(div, list);
+                            } else {
+                                list.parentNode?.insertBefore(div, list.nextSibling);
+                            }
+                        }
+
+                        // Block selectionchange from saving old range while we place cursor
+                        isInteractingRef.current = true;
+
+                        // Place cursor BEFORE notifying React, so nothing can override it
+                        const newRange = document.createRange();
+                        newRange.setStart(div, 0);
+                        newRange.collapse(true);
+                        selection.removeAllRanges();
+                        selection.addRange(newRange);
+                        savedRangeRef.current = newRange.cloneRange();
+
+                        // Manually update without triggering innerHTML reset
+                        isInternalUpdateRef.current = true;
+                        lastValueRef.current = editorRef.current!.innerHTML;
+                        onChange(lastValueRef.current);
+                        setIsEmpty(false);
+
+                        // Unblock selection saves after React settles
+                        requestAnimationFrame(() => {
+                            isInteractingRef.current = false;
+                        });
+                    }
+                    break;
+                }
+                node = node.parentNode;
+            }
+        }
+    };
+
     const handleMouseDown = (e: React.MouseEvent) => {
-        e.preventDefault(); // CRITICAL: Prevents button from taking focus from selection
+        if (e.currentTarget.tagName === 'BUTTON' || e.currentTarget.tagName === 'SELECT') {
+            // Note: we don't preventDefault for SELECT to allow interaction
+            if (e.currentTarget.tagName === 'BUTTON') e.preventDefault();
+            isInteractingRef.current = true;
+        }
+    };
+
+    const handleMouseUp = () => {
+        isInteractingRef.current = false;
+        saveSelection();
     };
 
     return (
-        <div className="border border-border rounded-md bg-[#0a0a0a] overflow-hidden">
-            <div className="flex items-center gap-1 p-2 border-b border-border bg-secondary/40">
+        <div className={seamless ? "flex flex-col h-full overflow-hidden" : "flex flex-col h-full border border-border rounded-md bg-[#0a0a0a] overflow-hidden"}>
+            <div className="flex items-center gap-1 p-2 border-b border-border bg-secondary/40 flex-wrap">
                 <Button
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 shrink-0"
                     onMouseDown={handleMouseDown}
                     onClick={(e) => execCommand(e, "bold")}
+                    title="Bold"
                 >
                     <Bold className="h-4 w-4" />
                 </Button>
@@ -81,6 +259,7 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
                     className="h-8 w-8 shrink-0"
                     onMouseDown={handleMouseDown}
                     onClick={(e) => execCommand(e, "italic")}
+                    title="Italic"
                 >
                     <Italic className="h-4 w-4" />
                 </Button>
@@ -90,61 +269,96 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
                     className="h-8 w-8 shrink-0"
                     onMouseDown={handleMouseDown}
                     onClick={(e) => execCommand(e, "underline")}
+                    title="Underline"
                 >
                     <Underline className="h-4 w-4" />
                 </Button>
+
                 <div className="w-[1px] h-4 bg-border mx-1" />
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 shrink-0 relative overflow-hidden group"
-                    onMouseDown={handleMouseDown}
-                >
-                    <Palette className="h-4 w-4" />
-                    <input
-                        type="color"
-                        title="Pick a color"
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                        onChange={(e) => execCommand(e, "foreColor", e.target.value)}
-                    />
-                    <div className="absolute bottom-0 left-0 w-full h-[2px] bg-primary scale-x-0 group-hover:scale-x-100 transition-transform" />
-                </Button>
-                <div className="flex items-center gap-1 px-2 border-l border-border h-6 shrink-0">
+
+                <div className="flex items-center gap-1 shrink-0">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onMouseDown={handleMouseDown}
+                        onClick={(e) => execCommand(e, "insertUnorderedList")}
+                        title="Bullet List"
+                    >
+                        <List className="h-4 w-4" />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onMouseDown={handleMouseDown}
+                        onClick={(e) => execCommand(e, "insertOrderedList")}
+                        title="Numbered List"
+                    >
+                        <ListOrdered className="h-4 w-4" />
+                    </Button>
+                </div>
+
+                <div className="w-[1px] h-4 bg-border mx-1" />
+
+                <div className="flex items-center gap-2 px-1">
                     <button
-                        className="w-4 h-4 rounded-full bg-white border border-border"
-                        title="White"
                         onMouseDown={handleMouseDown}
                         onClick={(e) => execCommand(e, "foreColor", "#ffffff")}
+                        className="h-4 w-4 rounded-full bg-white border border-white/20 hover:scale-110 transition-transform"
+                        title="White Text"
                     />
                     <button
-                        className="w-4 h-4 rounded-full bg-[#999999] border border-border"
-                        title="Brand Grey"
                         onMouseDown={handleMouseDown}
                         onClick={(e) => execCommand(e, "foreColor", "#999999")}
+                        className="h-4 w-4 rounded-full bg-[#999999] border border-white/20 hover:scale-110 transition-transform"
+                        title="Grey Text"
                     />
                 </div>
+
+                <div className="w-[1px] h-4 bg-border mx-1" />
+
                 <select
-                    className="bg-transparent text-xs border-none focus:ring-0 cursor-pointer outline-none shrink-0"
-                    onMouseDown={handleMouseDown}
+                    className="bg-transparent text-[10px] md:text-xs border-none focus:ring-0 cursor-pointer outline-none shrink-0 font-medium uppercase tracking-widest px-2"
                     onChange={(e) => execCommand(e, "fontSize", e.target.value)}
+                    onMouseDown={handleMouseDown}
+                    value={activeType}
                 >
                     <option value="3" className="bg-[#0a0a0a]">Normal</option>
-                    <option value="1" className="bg-[#0a0a0a]">Small</option>
-                    <option value="4" className="bg-[#0a0a0a]">Large</option>
-                    <option value="6" className="bg-[#0a0a0a]">Heading</option>
-                    <option value="7" className="bg-[#0a0a0a]">Huge</option>
+                    <option value="7" className="bg-[#0a0a0a]">Heading 1</option>
+                    <option value="6" className="bg-[#0a0a0a]">Heading 2</option>
+                    <option value="5" className="bg-[#0a0a0a]">Heading 3</option>
                 </select>
             </div>
-            <div className="relative">
+
+            <div className="relative flex-1 overflow-hidden">
                 <div
                     ref={editorRef}
                     contentEditable
                     onInput={handleInput}
-                    onBlur={handleInput}
-                    className="p-4 min-h-[150px] focus:outline-none prose prose-invert max-w-none text-[#999999] selection:bg-primary/20 [&_b]:text-white [&_strong]:text-white [&_font[size='7']]:text-5xl [&_font[size='6']]:text-3xl [&_font[size='5']]:text-2xl [&_font[size='4']]:text-xl [&_font[size='3']]:text-base [&_font[size='2']]:text-sm [&_font[size='1']]:text-xs relative z-0"
+                    onBlur={() => {
+                        handleInput();
+                    }}
+                    onKeyDown={handleKeyDown}
+                    onMouseUp={handleMouseUp}
+                    onKeyUp={saveSelection}
+                    onFocus={saveSelection}
+
+                    className={`focus:outline-none prose prose-invert max-w-none text-[#999999] selection:bg-primary/20 
+                    [&_b]:text-white [&_strong]:text-white 
+                    [&_font[size='7']]:text-5xl [&_font[size='7']]:font-bold [&_font[size='7']]:text-white
+                    [&_font[size='6']]:text-4xl [&_font[size='6']]:font-bold [&_font[size='6']]:text-white
+                    [&_font[size='5']]:text-2xl [&_font[size='5']]:font-bold [&_font[size='5']]:text-white
+                    [&_font[size='4']]:text-xl [&_font[size='4']]:font-bold [&_font[size='4']]:text-white
+                    [&_font[size='3']]:text-base
+                    [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4
+                    [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4
+                    [&_li]:mb-1
+                    [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:my-4
+                    relative min-h-[150px] overflow-y-auto custom-scrollbar ${seamless ? "p-5 min-h-[400px]" : "p-4"}`}
                 />
                 {isEmpty && (
-                    <div className="absolute top-4 left-4 text-muted-foreground pointer-events-none opacity-50 z-[-1]">
+                    <div className="absolute top-4 left-4 text-muted-foreground pointer-events-none opacity-25 z-10 select-none italic">
                         {placeholder}
                     </div>
                 )}
@@ -152,3 +366,9 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
         </div>
     );
 }
+
+
+
+
+
+

@@ -78,7 +78,7 @@ export default function Inbox() {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="w-full mx-auto text-center relative" ref={searchContainerRef}>
-                    <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-widest text-center uppercase mb-8">
+                    <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-light tracking-widest text-center uppercase mb-8">
                         INBOX
                     </h1>
 

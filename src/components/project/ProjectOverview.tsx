@@ -1,0 +1,197 @@
+import { useState, useRef } from "react";
+import { motion } from "framer-motion";
+import { RichTextEditor } from "@/components/shared/RichTextEditor";
+import { ArrowRight, Image, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+
+interface ProjectOverviewProps {
+    onTabChange?: (tab: "OVERVIEW" | "BRAINSTORM" | "CREW" | "ASSETS") => void;
+    onSave?: () => void;
+    title: string;
+    onTitleChange: (title: string) => void;
+    brief: string;
+    onBriefChange: (brief: string) => void;
+    description: string;
+    onDescriptionChange: (description: string) => void;
+    status: "planning" | "ongoing" | "out_for_call" | "completed";
+    onStatusChange: (status: "planning" | "ongoing" | "out_for_call" | "completed") => void;
+    thumbnail: string;
+    onThumbnailChange: (thumbnail: string) => void;
+}
+
+export function ProjectOverview({
+    onTabChange, onSave,
+    title, onTitleChange,
+    brief, onBriefChange,
+    description, onDescriptionChange,
+    status, onStatusChange,
+    thumbnail, onThumbnailChange
+}: ProjectOverviewProps) {
+    // Statues lifted to parent
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleThumbnailUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const src = ev.target?.result as string;
+            onThumbnailChange(src);
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const handleSave = () => {
+        onSave?.();
+    };
+
+    // Calculate current word count strictly (ignoring punctuation and spaces)
+    const currentWordCount = brief.trim().split(/[\s\W]+/).filter(Boolean).length;
+
+    const handleBriefChange = (newText: string) => {
+        const wordCount = newText.trim().split(/[\s\W]+/).filter(Boolean).length;
+        // Allow input if it's under the limit, or if the user is deleting characters to fix it
+        if (wordCount <= 25 || newText.length < brief.length) {
+            onBriefChange(newText);
+        } else {
+            // Optional: Provide a gentle toast if they hit the hard limit rapidly
+            // toast.error("Maximum 25 words allowed for the brief.", { id: "brief-limit" });
+        }
+    };
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-12"
+        >
+            <div className="space-y-12">
+                {/* Project Title */}
+                <section>
+                    <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => onTitleChange(e.target.value)}
+                        className="text-4xl md:text-5xl lg:text-6xl font-bold bg-transparent border-none focus:outline-none focus:ring-0 p-0 w-full placeholder:text-muted-foreground/30"
+                        placeholder="ENTER PROJECT TITLE"
+                    />
+                </section>
+
+                {/* Project Brief */}
+                <section className="relative group">
+                    <textarea
+                        value={brief}
+                        onChange={(e) => handleBriefChange(e.target.value)}
+                        rows={2}
+                        className="text-xl md:text-2xl text-muted-foreground font-light bg-transparent border-none focus:outline-none focus:ring-0 p-0 w-full resize-none placeholder:text-muted-foreground/20 italic"
+                        placeholder="A brief odyssey in 20-25 words..."
+                    />
+                    <div className={`absolute bottom-0 right-0 text-[10px] font-medium tracking-widest transition-opacity ${currentWordCount >= 25 ? 'text-red-400 opacity-100' : 'text-muted-foreground/30 opacity-0 group-hover:opacity-100'}`}>
+                        {currentWordCount} / 25 WORDS
+                    </div>
+                </section>
+
+                {/* Project Description */}
+                <section className="space-y-4">
+                    <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Project Description</h3>
+                    <RichTextEditor
+                        value={description}
+                        onChange={onDescriptionChange}
+                        placeholder="Project description in detail for people to discover it's vision....."
+                    />
+                </section>
+            </div>
+
+            {/* Sidebar / Extra Details */}
+            <div className="space-y-10 lg:pl-10 lg:border-l border-border/30">
+                {/* Project Status */}
+                <section className="space-y-4 shrink-0">
+                    <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Project Status</h3>
+                    <div className="space-y-3">
+                        <button
+                            onClick={() => onStatusChange("planning")}
+                            className={`flex items-center gap-3 w-full p-3 rounded-lg border transition-all ${status === "planning" ? "bg-white/5 border-white/20" : "border-transparent opacity-50 hover:opacity-100"}`}
+                        >
+                            <div className="w-3 h-3 rounded-full border-2 border-yellow-400 bg-transparent shadow-[0_0_8px_rgba(250,204,21,0.5)]" />
+                            <span className="text-sm font-medium">Planning</span>
+                        </button>
+                        <button
+                            onClick={() => onStatusChange("ongoing")}
+                            className={`flex items-center gap-3 w-full p-3 rounded-lg border transition-all ${status === "ongoing" ? "bg-white/5 border-white/20" : "border-transparent opacity-50 hover:opacity-100"}`}
+                        >
+                            <div className="w-3 h-3 rounded-full bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.5)]" />
+                            <span className="text-sm font-medium">On-going</span>
+                        </button>
+                        <button
+                            onClick={() => onStatusChange("out_for_call")}
+                            className={`flex items-center gap-3 w-full p-3 rounded-lg border transition-all ${status === "out_for_call" ? "bg-white/5 border-white/20" : "border-transparent opacity-50 hover:opacity-100"}`}
+                        >
+                            <div className="w-3 h-3 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.5)]" />
+                            <span className="text-sm font-medium">Out for call</span>
+                        </button>
+                        <button
+                            onClick={() => onStatusChange("completed")}
+                            className={`flex items-center gap-3 w-full p-3 rounded-lg border transition-all ${status === "completed" ? "bg-white/5 border-white/20" : "border-transparent opacity-50 hover:opacity-100"}`}
+                        >
+                            <div className="w-3 h-3 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.5)]" />
+                            <span className="text-sm font-medium">Completed</span>
+                        </button>
+                    </div>
+                </section>
+
+                {/* Project Thumbnail */}
+                <section className="flex flex-col space-y-4 pb-1">
+                    <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold flex items-center justify-between">
+                        Project Thumbnail
+                    </h3>
+
+                    <div className="flex flex-col gap-3 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-5 h-[250px] relative overflow-hidden group">
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleThumbnailUpload}
+                        />
+
+                        {!thumbnail ? (
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                className="flex flex-col items-center justify-center gap-3 flex-1 rounded-xl border border-dashed border-border/40 text-muted-foreground/40 hover:border-primary/50 hover:text-muted-foreground transition-all h-full"
+                            >
+                                <Image className="h-8 w-8" />
+                                <span className="text-sm">Upload project thumbnail</span>
+                            </button>
+                        ) : (
+                            <div className="absolute inset-0 w-full h-full p-2">
+                                <div className="relative w-full h-full rounded-xl overflow-hidden border border-border/20">
+                                    <img
+                                        src={thumbnail}
+                                        alt="Project Thumbnail"
+                                        className="w-full h-full object-cover"
+                                    />
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); onThumbnailChange(""); }}
+                                        className="absolute top-3 right-3 bg-black/70 hover:bg-black rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                                    >
+                                        <X className="h-4 w-4 text-white" />
+                                    </button>
+                                    <button
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity text-white text-sm font-medium"
+                                    >
+                                        Click to replace
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            </div>
+        </motion.div>
+    );
+}
+
+

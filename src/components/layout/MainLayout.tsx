@@ -1,5 +1,5 @@
 import { ReactNode, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, Outlet } from "react-router-dom";
 import { useApp } from "@/contexts/AppContext";
 import { TopNav } from "./TopNav";
 import { MobileNav } from "./MobileNav";
@@ -11,7 +11,7 @@ import { CookieConsent } from "@/components/shared/CookieConsent";
 import { cn } from "@/lib/utils";
 
 interface MainLayoutProps {
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
@@ -40,7 +40,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       <main className={cn(
         "min-h-[calc(100vh-4rem)] pb-[5rem] md:pb-0 pt-[8rem]"
       )}>
-        {children}
+        {children || <Outlet />}
       </main>
 
       <MobileNav />

@@ -24,7 +24,7 @@ export function EmptyGridPlaceholder({ count = 12 }: { count?: number }) {
           transition={{ delay: i * 0.05 }}
         >
           <div
-            className="bg-secondary/50 rounded-lg border border-border animate-pulse aspect-[3/4] md:aspect-[3/2] responsive-column-height-tall"
+            className="bg-secondary/50 rounded-lg border border-border animate-pulse aspect-[3/2] responsive-column-height-tall"
           />
         </motion.div>
       ))}

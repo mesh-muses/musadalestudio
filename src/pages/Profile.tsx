@@ -322,7 +322,7 @@ export default function Profile() {
       {(activeMainTab === "MY WORKSHELF" || activeMainTab === "WORKSHELF") && isOwnProfile && (
         <div className="border-b border-border mb-6">
           <div className="flex items-center gap-1">
-            {["Finished", "Work in Progress"].map((tab) => (
+            {["My Projects", "Work in Progress"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveWorkshelfTab(tab)}
