@@ -26,7 +26,10 @@ export function ProjectAssets({ onSave, projectId: propProjectId }: { onSave?: (
     const [isLoading, setIsLoading] = useState(true);
 
     const fetchAssets = useCallback(async () => {
-        if (!projectId) return;
+        if (!projectId || projectId === "new") {
+            setIsLoading(false);
+            return;
+        }
         setIsLoading(true);
         try {
             const { data, error } = await supabase
@@ -110,8 +113,8 @@ export function ProjectAssets({ onSave, projectId: propProjectId }: { onSave?: (
                         <Button 
                             onClick={() => setIsUploadModalOpen(true)}
                             size="sm" 
-                            className="gap-2 h-10 px-6 rounded-xl shadow-lg border border-white/60 bg-transparent text-white hover:bg-[#4A7BB0] hover:border-[#4A7BB0]"
-                            disabled={!projectId}
+                            className="gap-2 h-10 px-6 rounded-xl shadow-lg border border-border bg-transparent text-white hover:bg-white hover:text-black transition-colors"
+                            disabled={!projectId || projectId === "new"}
                         >
                             <FileUp className="h-4 w-4" />
                             Upload Assets
@@ -119,8 +122,8 @@ export function ProjectAssets({ onSave, projectId: propProjectId }: { onSave?: (
                     </div>
                 </div>
 
-                {!projectId ? (
-                    <div className="py-20 text-center rounded-3xl border-2 border-dashed border-border/40 bg-white/[0.01]">
+                {(!projectId || projectId === "new") ? (
+                    <div className="py-20 text-center rounded-3xl border border-dashed border-border bg-white/[0.01]">
                         <p className="text-muted-foreground italic opacity-25">Save your project overview first to enable asset uploads.</p>
                     </div>
                 ) : isLoading ? (

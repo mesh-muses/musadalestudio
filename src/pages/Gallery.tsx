@@ -53,8 +53,8 @@ export default function Gallery() {
               transition={{ delay: i * 0.1 }}
               className="group cursor-pointer"
             >
-              <div className="aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden">
-                <div className="w-full h-full animate-pulse" />
+              <div className="aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden p-1.5">
+                <div className="w-full h-full bg-muted/20 rounded animate-pulse" />
               </div>
               <h3 className="font-medium group-hover:text-primary transition-colors">{title}</h3>
               <p className="text-sm text-muted-foreground">24 elements</p>

@@ -6,16 +6,8 @@ import { useApp } from "@/contexts/AppContext";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-
-interface ProjectItem {
-    id: string;
-    name: string;
-    count: number;
-    isPrivate: boolean;
-    type: "project" | "cluster";
-    status?: "planning" | "ongoing" | "out_for_call" | "completed";
-    thumbnail?: string;
-}
+import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
+import { ProjectCard, type ProjectItem } from "@/components/project/ProjectCard";
 
 export default function Workshelf() {
     const [searchParams] = useSearchParams();
@@ -73,8 +65,12 @@ export default function Workshelf() {
 
     // Filter projects based on the active tab
     const displayProjects = projects.filter(p => {
-        if (activeTab === "my-projects") return p.status === "completed";
-        return p.status !== "completed"; // WIP gets everything else
+        if (activeTab === "my-projects") {
+            return p.status === "ongoing" || p.status === "completed";
+        }
+        // Work in progress should show "planning" status projects,
+        // and also handle projects with no status yet as WIP.
+        return p.status === "planning" || !p.status;
     });
 
     useEffect(() => {
@@ -143,110 +139,34 @@ export default function Workshelf() {
             </div>
 
             {/* Projects Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {displayProjects.map((project, i) => (
-                    <motion.div
-                        key={`${project.id}-${i}`}
+            {isLoading ? (
+                <EmptyGridPlaceholder 
+                    count={8} 
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+                />
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {displayProjects.map((project, i) => (
+                        <ProjectCard
+                            key={`${project.id}-${i}`}
+                            project={project}
+                            index={i}
+                        />
+                    ))}
+
+                    {/* Create New Cluster Card */}
+                    <motion.button
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.05 }}
-                        className="group cursor-pointer"
-                        onClick={() => navigate(`/project/${project.id}`)}
+                        transition={{ delay: displayProjects.length * 0.05 }}
+                        onClick={() => setIsCreateClusterModalOpen(true)}
+                        className="aspect-[3/2] rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground responsive-column-height-square"
                     >
-                        <div className="relative aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden group-hover:border-muted-foreground/50 transition-all responsive-column-height-square">
-                            {/* Placeholder Grid / Single Card / Thumbnail */}
-                            <div className="absolute inset-0 p-3">
-                                {project.thumbnail ? (
-                                    <div className="w-full h-full rounded overflow-hidden">
-                                        <img 
-                                            src={project.thumbnail} 
-                                            alt={project.name} 
-                                            className="w-full h-full object-cover"
-                                        />
-                                    </div>
-                                ) : (
-                                    <div className="w-full h-full opacity-50">
-                                        {project.type === "cluster" ? (
-                                            <div className="grid grid-cols-2 gap-2 h-full">
-                                                {Array.from({ length: 4 }).map((_, j) => (
-                                                    <div key={j} className="bg-muted rounded animate-pulse" />
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <div className="bg-muted w-full h-full rounded animate-pulse border-2 border-border/30" />
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Hover Overlay */}
-                            <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-4">
-                                <FolderOpen className="h-8 w-8 text-muted-foreground" />
-                                <div className="flex gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="text-[10px] uppercase font-bold px-3 border-white/20 hover:bg-white hover:text-black transition-all"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            navigate(`/project/${project.id}`);
-                                        }}
-                                    >
-                                        OPEN
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="text-[10px] uppercase font-bold px-3 border-white/20 hover:bg-white hover:text-black transition-all"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            toast.info("Move to cluster", {
-                                                description: "Select a cluster to move this project into."
-                                            });
-                                        }}
-                                    >
-                                        MOVE
-                                    </Button>
-                                </div>
-                            </div>
-
-                            {/* Privacy Badge */}
-                            <div className="absolute top-2 right-2">
-                                {project.isPrivate ? (
-                                    <div className="p-1.5 rounded-full bg-background/80 backdrop-blur">
-                                        <Lock className="h-3 w-3 text-muted-foreground" />
-                                    </div>
-                                ) : (
-                                    <div className="p-1.5 rounded-full bg-background/80 backdrop-blur">
-                                        <Globe className="h-3 w-3 text-muted-foreground" />
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col">
-                            <h3 className="font-medium group-hover:text-primary transition-colors text-sm truncate">
-                                {project.name}
-                            </h3>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">
-                                {project.type === "cluster" ? `${project.count} PROJECTS` : "INDIVIDUAL PROJECT"}
-                            </p>
-                        </div>
-                    </motion.div>
-                ))}
-
-                {/* Create New Cluster Card */}
-                <motion.button
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: displayProjects.length * 0.05 }}
-                    onClick={() => setIsCreateClusterModalOpen(true)}
-                    className="aspect-[3/2] rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground responsive-column-height-square"
-                >
-                    <Plus className="h-8 w-8" />
-                    <span className="text-xs font-semibold uppercase tracking-widest">Create Cluster</span>
-                </motion.button>
-            </div >
+                        <Plus className="h-8 w-8" />
+                        <span className="text-xs font-semibold uppercase tracking-widest">Create Cluster</span>
+                    </motion.button>
+                </div >
+            )}
         </div >
     );
 }

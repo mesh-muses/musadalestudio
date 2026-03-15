@@ -7,11 +7,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { EditProfileModal } from "@/components/modals/EditProfileModal";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
+import { ProjectCard, type ProjectItem } from "@/components/project/ProjectCard";
 
 export default function Profile() {
   const { userId } = useParams<{ userId?: string }>();
   const [activeMainTab, setActiveMainTab] = useState("WORKSHELF");
-  const [activeWorkshelfTab, setActiveWorkshelfTab] = useState("Finished");
+  const [activeWorkshelfTab, setActiveWorkshelfTab] = useState("My Projects");
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [stats, setStats] = useState({ followers: 0, following: 0, projects: 0 });
@@ -19,6 +20,8 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -94,6 +97,9 @@ export default function Profile() {
         setStats({ followers: 0, following: 0, projects: 0 });
       }
 
+      // Load projects
+      await loadProjects(profileId);
+
       // Check if following this user (only if viewing someone else's profile)
       if (!viewingOwnProfile) {
         try {
@@ -113,6 +119,36 @@ export default function Profile() {
       console.error("Critical error in loadProfile:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadProjects = async (profileId: string) => {
+    setProjectsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('user_id', profileId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      if (data) {
+        const mappedProjects: ProjectItem[] = data.map(p => ({
+          id: p.id,
+          name: p.title,
+          count: 0,
+          isPrivate: true,
+          type: "project",
+          status: p.status,
+          thumbnail: p.thumbnail
+        }));
+        setProjects(mappedProjects);
+      }
+    } catch (err) {
+      console.error('Error loading projects:', err);
+    } finally {
+      setProjectsLoading(false);
     }
   };
 
@@ -353,7 +389,48 @@ export default function Profile() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
       >
-        <EmptyGridPlaceholder count={12} />
+        {projectsLoading ? (
+          <EmptyGridPlaceholder 
+            count={8} 
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" 
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {(() => {
+              const filteredProjects = projects.filter(p => {
+                if (activeMainTab === "MY WORKSHELF" || activeMainTab === "WORKSHELF") {
+                  if (isOwnProfile) {
+                    if (activeWorkshelfTab === "My Projects") {
+                      return p.status === "ongoing" || p.status === "completed";
+                    } else if (activeWorkshelfTab === "Work in Progress") {
+                      return p.status === "planning" || !p.status;
+                    }
+                  } else {
+                    // Visitor view shows all non-private projects (assuming ongoing/completed/out_for_call are public)
+                    // For now, let's just show ongoing/completed in the general workshelf
+                    return p.status === "ongoing" || p.status === "completed";
+                  }
+                } else if (activeMainTab === "MY CALLS" || activeMainTab === "CALLS") {
+                  return p.status === "out_for_call";
+                }
+                return false;
+              });
+
+              if (filteredProjects.length === 0) {
+                return (
+                  <div className="col-span-full py-20 text-center">
+                    <p className="text-xl text-muted-foreground mb-2">No projects found</p>
+                    <p className="text-sm text-muted-foreground/60">This section is currently empty.</p>
+                  </div>
+                );
+              }
+
+              return filteredProjects.map((project, i) => (
+                <ProjectCard key={project.id} project={project} index={i} />
+              ));
+            })()}
+          </div>
+        )}
       </motion.div>
 
       {/* Edit Profile Modal */}
