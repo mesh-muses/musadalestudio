@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Save } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -60,6 +60,7 @@ export default function NewProject() {
 
     const [isSaving, setIsSaving] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const isProgrammaticSaveNav = useRef(false);
 
     const navigate = useNavigate();
     const { id: urlId, tab: urlTab } = useParams();
@@ -210,6 +211,7 @@ export default function NewProject() {
 
                 if (data) {
                     setProjectId(data.id);
+                    isProgrammaticSaveNav.current = true;
                     // Use navigate instead of replaceState to sync with React Router
                     navigate(`/project/${data.id}`, { replace: true });
                 }
@@ -263,6 +265,7 @@ export default function NewProject() {
     // In-app navigation blocker
     const blocker = useBlocker(
         ({ currentLocation, nextLocation }) => {
+            if (isProgrammaticSaveNav.current) return false;
             if (!isDirty) return false;
 
             // Define the base path for this project session
@@ -300,13 +303,15 @@ export default function NewProject() {
                 </h1>
 
                 {/* Toggle Menu + Save */}
-                <div className="mb-8 relative flex items-center justify-center">
-                    <div className="grid grid-cols-4 bg-muted/30 rounded-xl h-9 md:h-10 items-center overflow-hidden p-0.5">
+                <div className="mb-8 flex items-center justify-between gap-3 md:grid md:grid-cols-3">
+                    <div className="hidden md:block" /> {/* Left Spacer to center tabs */}
+
+                    <div className="grid grid-cols-4 bg-muted/30 rounded-xl h-9 md:h-10 items-center overflow-hidden p-0.5 flex-1 max-w-lg md:mx-auto w-full">
                         {(["OVERVIEW", "BRAINSTORM", "CREW", "ASSETS"] as ProjectTab[]).map((tab) => (
                             <button
                                 key={tab}
                                 onClick={() => handleTabChange(tab)}
-                                className={`relative h-full px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeTab === tab
+                                className={`relative h-full px-2 md:px-5 text-[9px] md:text-xs font-medium uppercase tracking-widest transition-all whitespace-nowrap flex items-center justify-center ${activeTab === tab
                                     ? "bg-white text-black shadow-sm rounded-md"
                                     : "text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-md"
                                     }`}
@@ -315,14 +320,20 @@ export default function NewProject() {
                             </button>
                         ))}
                     </div>
-                    <button
-                        onClick={handleSave}
-                        disabled={isSaving || isLoading}
-                        className="absolute right-0 h-9 md:h-10 px-4 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest rounded-xl border border-white/60 bg-transparent text-white hover:bg-[#4A7BB0] hover:border-[#4A7BB0] hover:text-white transition-all whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <Save className="h-3 w-3" />
-                        {isSaving ? "SAVING..." : (projectId ? "SAVE CHANGES" : "SAVE PROJECT")}
-                    </button>
+
+                    <div className="flex justify-end shrink-0">
+                        <button
+                            onClick={handleSave}
+                            disabled={isSaving || isLoading}
+                            className="h-9 md:h-10 px-3.5 md:px-5 text-[10px] md:text-xs font-medium uppercase tracking-widest rounded-xl border border-white/60 bg-transparent text-white hover:bg-white hover:text-black transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed aspect-square sm:aspect-auto"
+                            title={isSaving ? "Saving..." : (projectId ? "Save Changes" : "Save Project")}
+                        >
+                            <Save className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">
+                                {isSaving ? "SAVING..." : (projectId ? "SAVE CHANGES" : "SAVE PROJECT")}
+                            </span>
+                        </button>
+                    </div>
                 </div>
 
             </motion.div>

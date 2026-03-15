@@ -86,18 +86,20 @@ export default function Home() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.1 }}
-                    className="aspect-[3/2] w-full rounded-lg overflow-hidden border border-border bg-secondary/10 group cursor-pointer responsive-column-height-tall"
+                    className="aspect-[3/2] w-full rounded-lg overflow-hidden border border-border bg-secondary/10 group cursor-pointer responsive-column-height-tall p-1.5"
                   >
-                    <img
-                      src={url}
-                      alt={`Gallery item ${idx}`}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
+                    <div className="w-full h-full rounded overflow-hidden">
+                      <img
+                        src={url}
+                        alt={`Gallery item ${idx}`}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    </div>
                   </motion.div>
                 ))}
               </div>
             )}
-            {!section.image_urls?.length && <EmptyGridPlaceholder count={4} />}
+            {!section.image_urls?.length && <EmptyGridPlaceholder count={4} imageAspectRatioClassName="responsive-column-height-tall" />}
           </section>
         ))}
 
@@ -109,7 +111,7 @@ export default function Home() {
               <span className="text-brand-grey">VIEW OTHERS' MASTERPIECES</span>
             </h2>
           </div>
-          <EmptyGridPlaceholder count={6} />
+          <EmptyGridPlaceholder count={6} imageAspectRatioClassName="responsive-column-height-tall" />
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
             <button
               onClick={() => {
@@ -136,7 +138,7 @@ export default function Home() {
               </span>
             </div>
           </div>
-          <EmptyGridPlaceholder count={6} />
+          <EmptyGridPlaceholder count={6} imageAspectRatioClassName="responsive-column-height-tall" />
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
             <button
               onClick={() => {
@@ -158,7 +160,7 @@ export default function Home() {
           <div className="flex items-center justify-between mb-[20px]">
             <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-semibold">Recently Viewed</h2>
           </div>
-          <EmptyGridPlaceholder count={6} />
+          <EmptyGridPlaceholder count={6} imageAspectRatioClassName="responsive-column-height-tall" />
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
             <button
               onClick={() => {

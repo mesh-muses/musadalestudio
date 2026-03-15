@@ -54,6 +54,12 @@ export function AssetUploadModal({ isOpen, onClose, projectId, onUploadComplete 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (projectId === "new") {
+            toast.warning("Please save the project first before uploading assets.");
+            if (fileInputRef.current) fileInputRef.current.value = "";
+            return;
+        }
+
         const files = e.target.files;
         if (!files || files.length === 0) return;
 
@@ -127,6 +133,12 @@ export function AssetUploadModal({ isOpen, onClose, projectId, onUploadComplete 
 
     const handleLinkSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        
+        if (projectId === "new") {
+            toast.warning("Please save the project first before adding links.");
+            return;
+        }
+
         if (!linkUrl.trim()) return;
 
         setIsUploading(true);

@@ -1,11 +1,52 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { EmptyGridPlaceholder } from "@/components/shared/ContentGrid";
 import { useApp } from "@/contexts/AppContext";
+import { supabase } from "@/integrations/supabase/client";
+import { ProjectCard, type ProjectItem } from "@/components/project/ProjectCard";
 
 export default function Calls() {
   const [activeTab, setActiveTab] = useState<"my-calls" | "join-calls">("my-calls");
   const { user, setIsLoginModalOpen } = useApp();
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (user && activeTab === "my-calls") {
+      fetchMyCalls();
+    }
+  }, [user, activeTab]);
+
+  const fetchMyCalls = async () => {
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('user_id', user?.id)
+        .eq('status', 'out_for_call')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      if (data) {
+        const mapped: ProjectItem[] = data.map(p => ({
+          id: p.id,
+          name: p.title,
+          count: 0,
+          isPrivate: true,
+          type: "project" as const,
+          status: p.status as any,
+          thumbnail: p.thumbnail
+        }));
+        setProjects(mapped);
+      }
+    } catch (err) {
+      console.error('Error fetching calls:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="p-6 pb-20">
@@ -49,13 +90,37 @@ export default function Calls() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="py-20 text-center"
+          className="py-10"
         >
-          <p className="text-xl text-muted-foreground mb-2">No calls created yet</p>
-          <p className="text-sm text-muted-foreground/60 mb-8">Create a call to find muses for your project.</p>
-          <button className="bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200">
-            Create New Call
-          </button>
+          {isLoading ? (
+            <EmptyGridPlaceholder 
+              count={6} 
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+            />
+          ) : projects.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {projects.map((project, i) => (
+                <ProjectCard key={project.id} project={project} index={i} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20">
+              <p className="text-xl text-muted-foreground mb-2">No calls created yet</p>
+              <p className="text-sm text-muted-foreground/60 mb-8">Create a call to find muses for your project.</p>
+              <button 
+                onClick={() => {
+                  if (user) {
+                    // Navigate to project creation or help
+                  } else {
+                    setIsLoginModalOpen(true);
+                  }
+                }}
+                className="bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200"
+              >
+                Create New Call
+              </button>
+            </div>
+          )}
         </motion.div>
       )}
 
@@ -94,8 +159,8 @@ export default function Calls() {
                   transition={{ delay: i * 0.1 }}
                   className="group cursor-pointer"
                 >
-                  <div className="aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden responsive-column-height-tall">
-                    <div className="w-full h-full animate-pulse" />
+                  <div className="aspect-[3/2] bg-secondary/50 rounded-lg border border-border mb-3 overflow-hidden p-1.5 responsive-column-height-tall">
+                    <div className="w-full h-full bg-muted/20 rounded animate-pulse" />
                   </div>
                   <h3 className="font-medium group-hover:text-primary transition-colors">{title}</h3>
                   <p className="text-sm text-muted-foreground">Active now</p>
