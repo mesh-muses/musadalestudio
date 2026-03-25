@@ -21,8 +21,10 @@ import Workshelf from "./pages/Workshelf";
 import NewProject from "./pages/NewProject";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
+import ClusterView from "./pages/ClusterView";
 
 const queryClient = new QueryClient();
+
 
 const router = createBrowserRouter([
   {
@@ -41,8 +43,9 @@ const router = createBrowserRouter([
       { path: "shop", element: <Shop /> },
       { path: "profile", element: <Profile /> },
       { path: "profile/:userId", element: <Profile /> },
-      { path: "clusters", element: <Navigate to="/calls" replace /> },
+      { path: "cluster/:id", element: <ClusterView /> },
       { path: "calls", element: <Calls /> },
+
       { path: "workshelf", element: <Workshelf /> },
       { path: "saved", element: <Saved /> },
       { path: "inbox", element: <Inbox /> },

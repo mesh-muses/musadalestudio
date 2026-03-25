@@ -60,6 +60,7 @@ export default function NewProject() {
 
     const [isSaving, setIsSaving] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [parentId, setParentId] = useState<string | null>(null);
     const isProgrammaticSaveNav = useRef(false);
 
     const navigate = useNavigate();
@@ -143,6 +144,7 @@ export default function NewProject() {
                     if (data.moodboard) setMoodImages(data.moodboard as any);
                     if (data.crew_requirements) setCrewRequirements(data.crew_requirements as any);
                     if (data.resource_requirements) setResourceRequirements(data.resource_requirements as any);
+                    if (data.parent_id) setParentId(data.parent_id);
                 }
             } catch (error) {
                 console.error("Error fetching project:", error);
@@ -157,6 +159,7 @@ export default function NewProject() {
     }, [urlId, isNewRequest]);
 
     const handleSave = async () => {
+        let savedId = projectId;
         // Validation: Empty title check
         if (!projectTitle.trim()) {
             toast.error("Project Title is required", {
@@ -175,6 +178,28 @@ export default function NewProject() {
                 toast.error("Authentication required", {
                     description: "You must be logged in to create a project."
                 });
+                return;
+            }
+
+            // Validation: Duplicate Title Check (Case-Insensitive)
+            let checkQuery = supabase
+                .from('projects')
+                .select('id')
+                .ilike('title', projectTitle.trim())
+                .eq('user_id', user.id)
+                .is('deleted_at', null);
+
+            if (projectId) {
+                checkQuery = checkQuery.neq('id', projectId);
+            }
+
+            const { data: existingProject, error: checkErr } = await checkQuery;
+
+            if (checkErr) throw checkErr;
+
+            if (existingProject && existingProject.length > 0) {
+                toast.error("A project with this name already exists.");
+                setIsSaving(false);
                 return;
             }
 
@@ -211,6 +236,7 @@ export default function NewProject() {
 
                 if (data) {
                     setProjectId(data.id);
+                    savedId = data.id;
                     isProgrammaticSaveNav.current = true;
                     // Use navigate instead of replaceState to sync with React Router
                     navigate(`/project/${data.id}`, { replace: true });
@@ -223,6 +249,15 @@ export default function NewProject() {
             toast.success(SAVE_MESSAGE.title, { description: SAVE_MESSAGE.description, duration: 3000 });
             // After successful save, reset the "baseline" to current state
             setLastSavedData(JSON.stringify(getCurrentData()));
+
+            setTimeout(() => {
+                const targetTab = status === "ongoing" || status === "completed" ? "my-projects" : "work-in-progress";
+                if (parentId) {
+                    navigate(`/cluster/${parentId}#project-${savedId}`);
+                } else {
+                    navigate(`/workshelf?tab=${targetTab}#project-${savedId}`);
+                }
+            }, 1000);
         } catch (error: any) {
             console.error('Error saving project:', error);
             toast.error("Failed to save project", {

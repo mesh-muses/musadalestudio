@@ -25,8 +25,12 @@ interface AppContextType {
   setIsCommandPaletteOpen: (open: boolean) => void;
   isFeatureGateModalOpen: boolean;
   setIsFeatureGateModalOpen: (open: boolean) => void;
+  activeWorkshelfTab: string;
+  setActiveWorkshelfTab: (tab: string) => void;
   workshelfItems: WorkshelfItem[];
   addWorkshelfItem: (item: WorkshelfItem) => void;
+  editingCluster: any;
+  setEditingCluster: (cluster: any) => void;
   user: User | null;
   session: Session | null;
   authLoading: boolean;
@@ -42,7 +46,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isFeatureGateModalOpen, setIsFeatureGateModalOpen] = useState(false);
+  const [activeWorkshelfTab, setActiveWorkshelfTab] = useState<string>("work-in-progress");
   const [workshelfItems, setWorkshelfItems] = useState<WorkshelfItem[]>([]);
+  const [editingCluster, setEditingCluster] = useState<any>(null);
+
 
   const addWorkshelfItem = (item: WorkshelfItem) => {
     setWorkshelfItems((prev) => [item, ...prev]);
@@ -67,11 +74,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setIsCommandPaletteOpen,
         isFeatureGateModalOpen,
         setIsFeatureGateModalOpen,
+        activeWorkshelfTab,
+        setActiveWorkshelfTab,
         workshelfItems,
         addWorkshelfItem,
         user,
         session,
         authLoading,
+        editingCluster,
+        setEditingCluster,
       }}
     >
       <div className={theme}>{children}</div>

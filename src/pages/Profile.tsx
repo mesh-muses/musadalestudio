@@ -129,6 +129,7 @@ export default function Profile() {
         .from('projects')
         .select('*')
         .eq('user_id', profileId)
+        .is('parent_id', null)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -138,10 +139,11 @@ export default function Profile() {
           id: p.id,
           name: p.title,
           count: 0,
-          isPrivate: true,
-          type: "project",
+          isPrivate: (p.status === "planning" || !p.status) ? true : false,
+          type: p.is_cluster ? "cluster" : "project",
           status: p.status,
-          thumbnail: p.thumbnail
+          thumbnail: p.thumbnail,
+          deleted_at: p.deleted_at
         }));
         setProjects(mappedProjects);
       }
@@ -395,7 +397,7 @@ export default function Profile() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" 
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="w-full">
             {(() => {
               const filteredProjects = projects.filter(p => {
                 if (activeMainTab === "MY WORKSHELF" || activeMainTab === "WORKSHELF") {
@@ -416,18 +418,54 @@ export default function Profile() {
                 return false;
               });
 
+              const clusters = filteredProjects.filter(p => p.type === "cluster");
+              const normalProjects = filteredProjects.filter(p => p.type === "project");
+
               if (filteredProjects.length === 0) {
                 return (
-                  <div className="col-span-full py-20 text-center">
+                  <div className="py-20 text-center w-full">
                     <p className="text-xl text-muted-foreground mb-2">No projects found</p>
                     <p className="text-sm text-muted-foreground/60">This section is currently empty.</p>
                   </div>
                 );
               }
 
-              return filteredProjects.map((project, i) => (
-                <ProjectCard key={project.id} project={project} index={i} />
-              ));
+              return (
+                <div className="space-y-12">
+                     {/* Clusters list */}
+                     {clusters.length > 0 && (
+                         <div className="space-y-4">
+                              <h3 className="text-xs md:text-sm font-medium tracking-widest uppercase text-muted-foreground">
+                                   PROJECT CLUSTERS
+                              </h3>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
+                                   {clusters.map((project, i) => (
+                                       <ProjectCard key={project.id} project={project} index={i} />
+                                   ))}
+                              </div>
+                         </div>
+                     )}
+
+                     {/* Divider */}
+                     {clusters.length > 0 && normalProjects.length > 0 && (
+                         <hr className="border-white/10" />
+                     )}
+
+                     {/* Normal projects list */}
+                     {normalProjects.length > 0 && (
+                         <div className="space-y-4">
+                              <h3 className="text-xs md:text-sm font-medium tracking-widest uppercase text-muted-foreground">
+                                   {activeMainTab === "MY CALLS" || activeMainTab === "CALLS" ? "CALLS" : "PROJECTS"}
+                              </h3>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                   {normalProjects.map((project, i) => (
+                                       <ProjectCard key={project.id} project={project} index={i + clusters.length} />
+                                   ))}
+                              </div>
+                         </div>
+                     )}
+                </div>
+              );
             })()}
           </div>
         )}
