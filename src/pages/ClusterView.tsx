@@ -13,6 +13,7 @@ export default function ClusterView() {
     const [cluster, setCluster] = useState<any>(null);
     const [projects, setProjects] = useState<ProjectItem[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isVisitor, setIsVisitor] = useState(false);
 
     useEffect(() => {
         if (!id) return;
@@ -36,6 +37,9 @@ export default function ClusterView() {
                 return;
             }
             setCluster(clusterData);
+
+            const { data: userData } = await supabase.auth.getUser();
+            setIsVisitor(userData?.user?.id !== clusterData.user_id);
 
             const { data: projectsData, error: pErr } = await supabase
                 .from('projects')
@@ -112,6 +116,7 @@ export default function ClusterView() {
                             <ProjectCard 
                                 project={p} 
                                 index={i} 
+                                isVisitor={isVisitor}
                                 onRefresh={() => setProjects(prev => prev.filter(item => item.id !== p.id))}
                             />
                         </div>

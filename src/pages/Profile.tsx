@@ -98,7 +98,7 @@ export default function Profile() {
       }
 
       // Load projects
-      await loadProjects(profileId);
+      await loadProjects(profileId, viewingOwnProfile);
 
       // Check if following this user (only if viewing someone else's profile)
       if (!viewingOwnProfile) {
@@ -122,7 +122,7 @@ export default function Profile() {
     }
   };
 
-  const loadProjects = async (profileId: string) => {
+  const loadProjects = async (profileId: string, isOwnProfile: boolean = false) => {
     setProjectsLoading(true);
     try {
       const { data, error } = await supabase
@@ -130,6 +130,7 @@ export default function Profile() {
         .select('*')
         .eq('user_id', profileId)
         .is('parent_id', null)
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -146,6 +147,13 @@ export default function Profile() {
           deleted_at: p.deleted_at
         }));
         setProjects(mappedProjects);
+
+        // Update visual project stats exactly matching grid filtering rules
+        const visibleCount = isOwnProfile 
+            ? mappedProjects.length 
+            : mappedProjects.filter(p => p.status === "ongoing" || p.status === "completed").length;
+            
+        setStats(prev => ({ ...prev, projects: visibleCount }));
       }
     } catch (err) {
       console.error('Error loading projects:', err);
@@ -159,16 +167,15 @@ export default function Profile() {
       // Cast to any to bypass strict type checking issues with library version
       const { data: followers } = await (supabase as any).rpc("get_follower_count", { profile_id: userId });
       const { data: following } = await (supabase as any).rpc("get_following_count", { profile_id: userId });
-      const { data: projects } = await (supabase as any).rpc("get_projects_count", { profile_id: userId });
 
-      setStats({
+      setStats(prev => ({
+        ...prev,
         followers: (typeof followers === 'number') ? followers : 0,
         following: (typeof following === 'number') ? following : 0,
-        projects: (typeof projects === 'number') ? projects : 0,
-      });
+      }));
     } catch (error) {
       console.log("Error loading stats, using defaults:", error);
-      setStats({ followers: 0, following: 0, projects: 0 });
+      setStats(prev => ({ ...prev, followers: 0, following: 0 }));
     }
   };
 
@@ -440,7 +447,7 @@ export default function Profile() {
                               </h3>
                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
                                    {clusters.map((project, i) => (
-                                       <ProjectCard key={project.id} project={project} index={i} />
+                                       <ProjectCard key={project.id} project={project} index={i} isVisitor={!isOwnProfile} />
                                    ))}
                               </div>
                          </div>
@@ -459,7 +466,7 @@ export default function Profile() {
                               </h3>
                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                    {normalProjects.map((project, i) => (
-                                       <ProjectCard key={project.id} project={project} index={i + clusters.length} />
+                                       <ProjectCard key={project.id} project={project} index={i + clusters.length} isVisitor={!isOwnProfile} />
                                    ))}
                               </div>
                          </div>

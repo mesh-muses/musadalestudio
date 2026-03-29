@@ -4,6 +4,7 @@ import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { ArrowRight, Image, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { ProjectBannerCropModal } from "./ProjectBannerCropModal";
 
 interface ProjectOverviewProps {
     onTabChange?: (tab: "OVERVIEW" | "BRAINSTORM" | "CREW" | "ASSETS") => void;
@@ -18,6 +19,8 @@ interface ProjectOverviewProps {
     onStatusChange: (status: "planning" | "ongoing" | "out_for_call" | "completed") => void;
     thumbnail: string;
     onThumbnailChange: (thumbnail: string) => void;
+    banner: string;
+    onBannerChange: (banner: string) => void;
 }
 
 export function ProjectOverview({
@@ -26,10 +29,17 @@ export function ProjectOverview({
     brief, onBriefChange,
     description, onDescriptionChange,
     status, onStatusChange,
-    thumbnail, onThumbnailChange
+    thumbnail, onThumbnailChange,
+    banner, onBannerChange
 }: ProjectOverviewProps) {
     // Statues lifted to parent
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const bannerInputRef = useRef<HTMLInputElement>(null);
+    const bannerContainerRef = useRef<HTMLDivElement>(null);
+
+    const [cropModalOpen, setCropModalOpen] = useState(false);
+    const [bannerImageToCrop, setBannerImageToCrop] = useState("");
+    const [bannerAspect, setBannerAspect] = useState(920 / 192);
 
     const handleThumbnailUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -41,6 +51,29 @@ export function ProjectOverview({
             onThumbnailChange(src);
         };
         reader.readAsDataURL(file);
+    };
+
+    const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (bannerContainerRef.current) {
+            const width = bannerContainerRef.current.clientWidth;
+            const height = bannerContainerRef.current.clientHeight;
+            if (width && height) {
+                setBannerAspect(width / height);
+            }
+        }
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const src = ev.target?.result as string;
+            setBannerImageToCrop(src);
+            setCropModalOpen(true);
+        };
+        reader.readAsDataURL(file);
+
+        if (bannerInputRef.current) bannerInputRef.current.value = '';
     };
 
     const handleSave = () => {
@@ -67,6 +100,57 @@ export function ProjectOverview({
             animate={{ opacity: 1, y: 0 }}
             className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-12"
         >
+            {/* Project Banner Container */}
+            <div className="col-span-1 lg:col-span-2">
+                <section className="flex flex-col space-y-4">
+                    <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold flex items-center justify-center lg:justify-start w-full max-w-[920px] mx-auto">
+                        Project Banner
+                    </h3>
+
+                    <div ref={bannerContainerRef} className="flex flex-col gap-3 rounded-none border-2 border-border/60 bg-[#0a0a0a] w-full max-w-[920px] mx-auto h-32 md:h-40 lg:h-48 relative overflow-hidden group">
+                        <input
+                            ref={bannerInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleBannerUpload}
+                        />
+
+                        {!banner ? (
+                            <button
+                                onClick={() => bannerInputRef.current?.click()}
+                                className="flex flex-col items-center justify-center gap-3 flex-1 rounded-xl border border-dashed border-border/40 text-muted-foreground/40 hover:border-primary/50 hover:text-muted-foreground transition-all h-full"
+                            >
+                                <Image className="h-8 w-8" />
+                                <span className="text-sm font-light italic text-center px-6">You can optionally include a banner for your project. Give it a try!</span>
+                            </button>
+                        ) : (
+                            <div className="absolute inset-0 w-full h-full">
+                                <div className="relative w-full h-full">
+                                    <img
+                                        src={banner}
+                                        alt="Project Banner"
+                                        className="w-full h-full object-cover"
+                                    />
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); onBannerChange(""); }}
+                                        className="absolute top-3 right-3 bg-black/70 hover:bg-black rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                                    >
+                                        <X className="h-4 w-4 text-white" />
+                                    </button>
+                                    <button
+                                        onClick={() => bannerInputRef.current?.click()}
+                                        className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity text-white text-sm font-medium"
+                                    >
+                                        Click to replace
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            </div>
+
             <div className="space-y-12">
                 {/* Project Title */}
                 <section>
@@ -190,6 +274,21 @@ export function ProjectOverview({
                     </div>
                 </section>
             </div>
+
+            {cropModalOpen && (
+                <ProjectBannerCropModal
+                    isOpen={cropModalOpen}
+                    onClose={() => {
+                        setCropModalOpen(false);
+                        setBannerImageToCrop("");
+                    }}
+                    imageSrc={bannerImageToCrop}
+                    aspectRatio={bannerAspect}
+                    onCropComplete={(croppedData) => {
+                        onBannerChange(croppedData);
+                    }}
+                />
+            )}
         </motion.div>
     );
 }

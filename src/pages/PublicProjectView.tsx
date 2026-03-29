@@ -1,0 +1,235 @@
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { motion } from "framer-motion";
+import { ChevronLeft, FileText, Download, Users, Box, Image as ImageIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export default function PublicProjectView() {
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
+    const [project, setProject] = useState<any>(null);
+    const [assets, setAssets] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (!id) return;
+        loadProject();
+
+        // Listen for unsaved changes from the editor tab in real-time
+        const handleStorage = (e: StorageEvent) => {
+            if (e.key === `preview_${id}` && e.newValue) {
+                try {
+                    const parsed = JSON.parse(e.newValue);
+                    setProject((prev: any) => ({ ...prev, ...parsed }));
+                } catch (err) {
+                    // Ignore parse errors silently
+                }
+            }
+        };
+
+        window.addEventListener('storage', handleStorage);
+        return () => window.removeEventListener('storage', handleStorage);
+    }, [id]);
+
+    const loadProject = async () => {
+        setLoading(true);
+        try {
+            const { data: projectData, error: pErr } = await supabase
+                .from('projects')
+                .select('*')
+                .eq('id', id)
+                .maybeSingle();
+
+            if (pErr) throw pErr;
+            if (!projectData) {
+                navigate("/404");
+                return;
+            }
+
+            // Immediately apply any unsaved changes that already exist in localStorage
+            const localPreview = localStorage.getItem(`preview_${id}`);
+            if (localPreview) {
+                try {
+                    const parsed = JSON.parse(localPreview);
+                    setProject({ ...projectData, ...parsed });
+                } catch(e) {
+                    setProject(projectData);
+                }
+            } else {
+                setProject(projectData);
+            }
+
+            const { data: assetsData, error: aErr } = await supabase
+                .from('project_assets')
+                .select('*')
+                .eq('project_id', id)
+                .order('created_at', { ascending: true });
+
+            if (aErr) throw aErr;
+            if (assetsData) setAssets(assetsData);
+
+        } catch (error) {
+            console.error("Error loading project:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (loading) {
+        return <div className="p-10 text-center text-muted-foreground animate-pulse mt-20">Loading project...</div>;
+    }
+
+    if (!project) return null;
+
+    const crewReqs = Array.isArray(project.crew_requirements) ? project.crew_requirements : [];
+    const resourceReqs = Array.isArray(project.resource_requirements) ? project.resource_requirements : [];
+
+    const getStatusLabel = (status: string) => {
+        switch (status) {
+            case "planning": return "Planning";
+            case "ongoing": return "On-going";
+            case "out_for_call": return "Out for call";
+            case "completed": return "Completed";
+            default: return "";
+        }
+    };
+
+    return (
+        <div className="p-6 md:p-10 pb-24 max-w-[1000px] mx-auto min-h-screen pt-24">
+            {/* Nav */}
+            <div className="mb-12">
+                <Button variant="ghost" size="sm" onClick={() => window.close()} className="text-muted-foreground hover:text-white pl-0">
+                    <ChevronLeft className="h-4 w-4 mr-1" /> Back
+                </Button>
+            </div>
+
+            {/* Project Banner */}
+            {project.banner_url && (
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-[920px] mx-auto h-32 md:h-40 lg:h-48 rounded-none overflow-hidden mb-12 relative">
+                    <img src={project.banner_url} alt="Project Banner" className="w-full h-full object-cover" />
+                </motion.div>
+            )}
+
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-16">
+                
+                {/* 1. Overview Section */}
+                <section className="space-y-8">
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                            {project.status && (
+                                <span className="text-[10px] uppercase tracking-widest px-2 py-1 bg-white/5 border border-white/10 rounded-md text-muted-foreground">
+                                    {getStatusLabel(project.status)}
+                                </span>
+                            )}
+                        </div>
+                        <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-white">{project.title}</h1>
+                        {project.brief && (
+                            <p className="text-xl md:text-2xl text-muted-foreground font-light italic mt-4 max-w-3xl">"{project.brief}"</p>
+                        )}
+                    </div>
+
+                    {project.description && project.description !== "<p></p>" && (
+                        <div className="prose prose-invert max-w-none text-muted-foreground mt-8 leading-relaxed" dangerouslySetInnerHTML={{ __html: project.description }} />
+                    )}
+                </section>
+
+                <hr className="border-border/20" />
+
+                {/* 2. Crew Section */}
+                <section className="space-y-8">
+                    <h2 className="text-2xl md:text-3xl font-light tracking-widest uppercase">Crew & Resources</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 mt-8">
+                        {/* Crew Roles */}
+                        <div className="flex flex-col gap-4 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 md:p-8 shadow-xl shadow-blue-500/5">
+                            <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                                <Users className="h-4 w-4 text-blue-400" />
+                                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Crew Roles Needed</h3>
+                            </div>
+                            <div className="flex flex-wrap gap-2 mt-4">
+                                {crewReqs.length > 0 ? (
+                                    crewReqs.map((req: any, i: number) => (
+                                        <div key={i} className="py-1.5 px-3 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-100 text-[10px] font-medium uppercase tracking-wider">
+                                            {req.text}
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-xs text-muted-foreground/30 italic py-2">No crew roles specified for this project.</p>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Resources */}
+                        <div className="flex flex-col gap-4 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 md:p-8 shadow-xl shadow-purple-500/5">
+                            <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                                <Box className="h-4 w-4 text-purple-400" />
+                                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Resources Needed</h3>
+                            </div>
+                            <div className="flex flex-wrap gap-2 mt-4">
+                                {resourceReqs.length > 0 ? (
+                                    resourceReqs.map((req: any, i: number) => (
+                                        <div key={i} className="py-1.5 px-3 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-100 text-[10px] font-medium uppercase tracking-wider">
+                                            {req.text}
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-xs text-muted-foreground/30 italic py-2">No resources specified for this project.</p>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <hr className="border-border/20" />
+
+                {/* 3. Assets Section */}
+                <section className="space-y-8">
+                    <h2 className="text-2xl md:text-3xl font-light tracking-widest uppercase mb-8">Project Assets</h2>
+                    {assets.length > 0 ? (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                            {assets.map((asset) => {
+                                const isImage = asset.mime_type?.startsWith("image/");
+                                const isVideo = asset.mime_type?.startsWith("video/");
+                                const isLink = asset.type === "link";
+                                return (
+                                <div key={asset.id} className="group relative aspect-square bg-[#0a0a0a] rounded-xl border border-border/50 overflow-hidden">
+                                     {isImage ? (
+                                         <img src={asset.url} alt={asset.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                     ) : isVideo ? (
+                                         <video src={asset.thumbnail_url || asset.url} className="w-full h-full object-cover" />
+                                     ) : isLink ? (
+                                         <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-secondary/30 text-blue-400">
+                                             <FileText className="h-8 w-8 mb-3" />
+                                             <span className="text-[10px] text-center truncate w-full px-2 text-white/80">{asset.title}</span>
+                                         </div>
+                                     ) : (
+                                         <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-secondary/30">
+                                             <FileText className="h-8 w-8 text-muted-foreground mb-3" />
+                                             <span className="text-[10px] text-center text-muted-foreground truncate w-full px-2">{asset.title || "File"}</span>
+                                         </div>
+                                     )}
+                                     
+                                     {/* Hover Overlay */}
+                                     <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 backdrop-blur-sm">
+                                         <a 
+                                            href={asset.url} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="h-10 w-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition-colors"
+                                         >
+                                             <Download className="h-4 w-4" />
+                                         </a>
+                                         <span className="text-[10px] text-white/80 mt-3 truncate w-full text-center font-medium px-2">{asset.title}</span>
+                                     </div>
+                                </div>
+                            )})}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground italic">No assets uploaded for this project.</p>
+                    )}
+                </section>
+                
+            </motion.div>
+        </div>
+    );
+}
