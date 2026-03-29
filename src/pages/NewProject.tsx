@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Save } from "lucide-react";
+import { Save, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useNavigate, useParams, useBlocker } from "react-router-dom";
@@ -52,6 +52,7 @@ export default function NewProject() {
 
     const [notes, setNotes] = useState("");
     const [thumbnail, setThumbnail] = useState("");
+    const [banner, setBanner] = useState("");
     const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
     const [moodImages, setMoodImages] = useState<MoodImage[]>([]);
 
@@ -112,6 +113,7 @@ export default function NewProject() {
                 setDescription("");
                 setStatus("planning");
                 setThumbnail("");
+                setBanner("");
                 setNotes("");
                 setChecklistItems([]);
                 setMoodImages([]);
@@ -132,6 +134,14 @@ export default function NewProject() {
                     .single();
 
                 if (error) throw error;
+
+                const { data: userData } = await supabase.auth.getUser();
+                if (data && userData?.user && data.user_id !== userData.user.id) {
+                    toast.info("Read-only Mode", { description: "Redirecting to public view since you don't own this project." });
+                    navigate(`/public/project/${data.id}`, { replace: true });
+                    return;
+                }
+
                 if (data) {
                     setProjectId(data.id);
                     setProjectTitle(data.title || "");
@@ -139,6 +149,7 @@ export default function NewProject() {
                     setDescription(data.description || "");
                     if (data.status) setStatus(data.status as any);
                     setThumbnail(data.thumbnail || "");
+                    setBanner(data.banner_url || "");
                     setNotes(data.notes || "");
                     if (data.checklist) setChecklistItems(data.checklist as any);
                     if (data.moodboard) setMoodImages(data.moodboard as any);
@@ -210,6 +221,7 @@ export default function NewProject() {
                 description,
                 status,
                 thumbnail,
+                banner_url: banner,
                 notes,
                 checklist: checklistItems as any,
                 moodboard: moodImages as any,
@@ -272,11 +284,26 @@ export default function NewProject() {
     const [lastSavedData, setLastSavedData] = useState<string>("");
 
     const getCurrentData = () => ({
-        projectTitle, brief, description, status, notes, thumbnail,
+        projectTitle, brief, description, status, notes, thumbnail, banner,
         checklistItems, moodImages, crewRequirements, resourceRequirements
     });
 
     const isDirty = lastSavedData !== "" && lastSavedData !== JSON.stringify(getCurrentData());
+
+    // Live Preview Sync
+    useEffect(() => {
+        if (!projectId) return;
+        localStorage.setItem(`preview_${projectId}`, JSON.stringify({
+            title: projectTitle,
+            brief,
+            description,
+            status,
+            thumbnail,
+            banner_url: banner,
+            crew_requirements: crewRequirements,
+            resource_requirements: resourceRequirements
+        }));
+    }, [projectId, projectTitle, brief, description, status, thumbnail, banner, crewRequirements, resourceRequirements]);
 
     // Initialize baseline after fetch or for new project
     useEffect(() => {
@@ -356,7 +383,16 @@ export default function NewProject() {
                         ))}
                     </div>
 
-                    <div className="flex justify-end shrink-0">
+                    <div className="flex justify-end shrink-0 gap-2">
+                        {projectId && (
+                            <button
+                                onClick={() => window.open(`/public/project/${projectId}`, '_blank')}
+                                className="h-9 w-9 md:h-10 md:w-10 flex-shrink-0 rounded-xl border border-white/60 bg-transparent text-white hover:bg-white hover:text-black transition-all flex items-center justify-center"
+                                title="Public Preview"
+                            >
+                                <Eye className="h-4 w-4 md:h-4 md:w-4" />
+                            </button>
+                        )}
                         <button
                             onClick={handleSave}
                             disabled={isSaving || isLoading}
@@ -389,6 +425,8 @@ export default function NewProject() {
                         onStatusChange={setStatus}
                         thumbnail={thumbnail}
                         onThumbnailChange={setThumbnail}
+                        banner={banner}
+                        onBannerChange={setBanner}
                     />
                 )}
                 {activeTab === "BRAINSTORM" && (

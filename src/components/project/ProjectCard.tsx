@@ -34,9 +34,10 @@ export interface ProjectItem {
 export interface ProjectCardProps {
     project: ProjectItem;
     index?: number;
+    isVisitor?: boolean;
 }
 
-export function ProjectCard({ project, index, onRefresh }: { project: ProjectItem, index: number, onRefresh?: () => void }) {
+export function ProjectCard({ project, index, isVisitor = false, onRefresh }: { project: ProjectItem, index: number, isVisitor?: boolean, onRefresh?: () => void }) {
     const navigate = useNavigate();
     const { setIsCreateClusterModalOpen, setEditingCluster, activeWorkshelfTab } = useApp();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -238,7 +239,13 @@ export function ProjectCard({ project, index, onRefresh }: { project: ProjectIte
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
                 className="group cursor-pointer relative"
-                onClick={() => navigate(project.type === "cluster" ? `/cluster/${project.id}` : `/project/${project.id}`)}
+                onClick={() => {
+                    if (isVisitor) {
+                        navigate(`/public/project/${project.id}`);
+                    } else {
+                        navigate(project.type === "cluster" ? `/cluster/${project.id}` : `/project/${project.id}`);
+                    }
+                }}
             >
                 {/* Stack Effect for Clusters */}
                 {project.type === "cluster" && (
@@ -278,10 +285,11 @@ export function ProjectCard({ project, index, onRefresh }: { project: ProjectIte
                         )}
                     </div>
 
-                    {/* Hover Overlay */}
-                    <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-4">
-                        <div className="flex gap-2">
-                            {isDeleted ? (
+                    {/* Hover Overlay - Only display actions if NOT a visitor */}
+                    {!isVisitor && (
+                        <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-4">
+                            <div className="flex gap-2">
+                                {isDeleted ? (
                                 <>
                                     <Button
                                         variant="outline"
@@ -348,6 +356,7 @@ export function ProjectCard({ project, index, onRefresh }: { project: ProjectIte
                             )}
                         </div>
                     </div>
+                    )}
 
                     {/* Privacy Badge */}
                     <div className="absolute top-2 right-2">

@@ -22,6 +22,7 @@ import NewProject from "./pages/NewProject";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import ClusterView from "./pages/ClusterView";
+import PublicProjectView from "./pages/PublicProjectView";
 
 const queryClient = new QueryClient();
 
@@ -50,6 +51,7 @@ const router = createBrowserRouter([
       { path: "saved", element: <Saved /> },
       { path: "inbox", element: <Inbox /> },
       { path: "project/:id/:tab?", element: <NewProject /> },
+      { path: "public/project/:id", element: <PublicProjectView /> },
       { path: "newproject", element: <Navigate to="/project/new" replace /> },
       { path: "*", element: <NotFound /> },
     ],
