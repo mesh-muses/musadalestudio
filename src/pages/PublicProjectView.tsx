@@ -125,12 +125,50 @@ export default function PublicProjectView() {
                         </div>
                         <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-white">{project.title}</h1>
                         {project.brief && (
-                            <p className="text-xl md:text-2xl text-muted-foreground font-light italic mt-4 max-w-3xl">"{project.brief}"</p>
+                            <div className="space-y-3">
+                                <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Project Brief</h3>
+                                <p className="text-xl md:text-2xl text-muted-foreground font-light italic max-w-3xl">"{project.brief}"</p>
+                            </div>
                         )}
                     </div>
 
                     {project.description && project.description !== "<p></p>" && (
-                        <div className="prose prose-invert max-w-none text-muted-foreground mt-8 leading-relaxed" dangerouslySetInnerHTML={{ __html: project.description }} />
+                        <div className="space-y-3 mt-8">
+                            <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Project Description</h3>
+                            <div className="prose prose-invert max-w-none text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: project.description }} />
+                        </div>
+                    )}
+
+                    {(project.primary_medium || project.secondary_medium) && (
+                        <div className="flex flex-wrap gap-2 mt-8">
+                            {project.primary_medium && (
+                                <div className="flex items-center justify-center py-1.5 px-4 rounded-full bg-white text-black text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-white/10 leading-none">
+                                    {project.primary_medium.split('_').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                                </div>
+                            )}
+                            {project.secondary_medium && (() => {
+                                let mediums: string[] = [];
+                                if (Array.isArray(project.secondary_medium)) {
+                                    mediums = project.secondary_medium;
+                                } else if (typeof project.secondary_medium === 'string') {
+                                    // Handle stringified JSON or Postgres array format
+                                    const cleaned = project.secondary_medium.trim();
+                                    if (cleaned.startsWith('[') && cleaned.endsWith(']')) {
+                                        try { mediums = JSON.parse(cleaned); } catch(e) { mediums = [cleaned]; }
+                                    } else if (cleaned.startsWith('{') && cleaned.endsWith('}')) {
+                                        mediums = cleaned.slice(1, -1).split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+                                    } else {
+                                        mediums = [cleaned];
+                                    }
+                                }
+
+                                return mediums.map((m: string) => (
+                                    <div key={m} className="flex items-center justify-center py-1.5 px-4 rounded-full bg-transparent border border-white/40 text-white text-[10px] font-medium uppercase tracking-widest hover:border-white transition-colors leading-none">
+                                        {m.split('_').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                                    </div>
+                                ));
+                            })()}
+                        </div>
                     )}
                 </section>
 
@@ -141,40 +179,84 @@ export default function PublicProjectView() {
                     <h2 className="text-2xl md:text-3xl font-light tracking-widest uppercase">Crew & Resources</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 mt-8">
                         {/* Crew Roles */}
-                        <div className="flex flex-col gap-4 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 md:p-8 shadow-xl shadow-blue-500/5">
-                            <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                                <Users className="h-4 w-4 text-blue-400" />
-                                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Crew Roles Needed</h3>
+                        <div className="flex flex-col gap-6 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 md:p-8 shadow-xl shadow-blue-500/5">
+                            {/* Required */}
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                    <Users className="h-4 w-4 text-muted-foreground/50" />
+                                    <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Crew Roles Needed</h3>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {crewReqs.filter((r: any) => !r.done).length > 0 ? (
+                                        crewReqs.filter((r: any) => !r.done).map((req: any, i: number) => (
+                                            <div key={i} className="py-1.5 px-3 rounded-full bg-white/5 border border-white/10 text-muted-foreground text-[10px] font-medium uppercase tracking-wider">
+                                                {req.text}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground/30 italic py-2">No specific crew roles required.</p>
+                                    )}
+                                </div>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-4">
-                                {crewReqs.length > 0 ? (
-                                    crewReqs.map((req: any, i: number) => (
-                                        <div key={i} className="py-1.5 px-3 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-100 text-[10px] font-medium uppercase tracking-wider">
-                                            {req.text}
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p className="text-xs text-muted-foreground/30 italic py-2">No crew roles specified for this project.</p>
-                                )}
+                            
+                            {/* Onboarded */}
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                    <Users className="h-4 w-4 text-blue-400" />
+                                    <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Crew Onboarded</h3>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {crewReqs.filter((r: any) => r.done).length > 0 ? (
+                                        crewReqs.filter((r: any) => r.done).map((req: any, i: number) => (
+                                            <div key={i} className="py-1.5 px-3 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-100 text-[10px] font-medium uppercase tracking-wider">
+                                                {req.text}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground/30 italic py-2">No roles onboarded yet.</p>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
                         {/* Resources */}
-                        <div className="flex flex-col gap-4 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 md:p-8 shadow-xl shadow-purple-500/5">
-                            <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                                <Box className="h-4 w-4 text-purple-400" />
-                                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Resources Needed</h3>
+                        <div className="flex flex-col gap-6 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 md:p-8 shadow-xl shadow-purple-500/5">
+                            {/* Required */}
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                    <Box className="h-4 w-4 text-muted-foreground/50" />
+                                    <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Resources Needed</h3>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {resourceReqs.filter((r: any) => !r.done).length > 0 ? (
+                                        resourceReqs.filter((r: any) => !r.done).map((req: any, i: number) => (
+                                            <div key={i} className="py-1.5 px-3 rounded-full bg-white/5 border border-white/10 text-muted-foreground text-[10px] font-medium uppercase tracking-wider">
+                                                {req.text}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground/30 italic py-2">No required resources specified.</p>
+                                    )}
+                                </div>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-4">
-                                {resourceReqs.length > 0 ? (
-                                    resourceReqs.map((req: any, i: number) => (
-                                        <div key={i} className="py-1.5 px-3 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-100 text-[10px] font-medium uppercase tracking-wider">
-                                            {req.text}
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p className="text-xs text-muted-foreground/30 italic py-2">No resources specified for this project.</p>
-                                )}
+                            
+                            {/* Available */}
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                    <Box className="h-4 w-4 text-purple-400" />
+                                    <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50">Resources Available</h3>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {resourceReqs.filter((r: any) => r.done).length > 0 ? (
+                                        resourceReqs.filter((r: any) => r.done).map((req: any, i: number) => (
+                                            <div key={i} className="py-1.5 px-3 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-100 text-[10px] font-medium uppercase tracking-wider">
+                                                {req.text}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground/30 italic py-2">No required resources available yet.</p>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>

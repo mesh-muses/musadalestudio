@@ -77,6 +77,14 @@ export function ProjectBrainstorm({
         }
     };
 
+    const toggleRequirement = (type: 'crew' | 'resource', id: string) => {
+        if (type === 'crew') {
+            setCrewRequirements(prev => prev.map(r => r.id === id ? { ...r, done: !r.done } : r));
+        } else {
+            setResourceRequirements(prev => prev.map(r => r.id === id ? { ...r, done: !r.done } : r));
+        }
+    };
+
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (!files) return;
@@ -319,9 +327,14 @@ export function ProjectBrainstorm({
                                         initial={{ opacity: 0, x: -5 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         key={req.id}
-                                        className="group flex items-center gap-2 py-1.5 px-3 rounded-xl bg-white/[0.03] border border-white/[0.05] hover:border-white/10 transition-all"
+                                        className="group flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors"
                                     >
-                                        <span className="flex-1 text-xs text-foreground font-medium">{req.text}</span>
+                                        <button onClick={() => toggleRequirement('crew', req.id)} className="shrink-0 text-muted-foreground hover:text-primary transition-colors">
+                                            {req.done ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4" />}
+                                        </button>
+                                        <span className={`flex-1 text-sm ${req.done ? "line-through text-muted-foreground/40" : "text-foreground"}`}>
+                                            {req.text}
+                                        </span>
                                         <button
                                             onClick={() => removeRequirement('crew', req.id)}
                                             className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
@@ -368,9 +381,14 @@ export function ProjectBrainstorm({
                                         initial={{ opacity: 0, x: -5 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         key={req.id}
-                                        className="group flex items-center gap-2 py-1.5 px-3 rounded-xl bg-white/[0.03] border border-white/[0.05] hover:border-white/10 transition-all"
+                                        className="group flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-white/5 transition-colors"
                                     >
-                                        <span className="flex-1 text-xs text-foreground font-medium">{req.text}</span>
+                                        <button onClick={() => toggleRequirement('resource', req.id)} className="shrink-0 text-muted-foreground hover:text-primary transition-colors">
+                                            {req.done ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4" />}
+                                        </button>
+                                        <span className={`flex-1 text-sm ${req.done ? "line-through text-muted-foreground/40" : "text-foreground"}`}>
+                                            {req.text}
+                                        </span>
                                         <button
                                             onClick={() => removeRequirement('resource', req.id)}
                                             className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"

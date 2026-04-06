@@ -317,9 +317,9 @@ export default function Workshelf() {
                                     <motion.button
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: displayProjects.length * 0.05 }}
+                                        transition={{ delay: displayProjects.filter(p => p.type === "cluster").length * 0.05 }}
                                         onClick={() => setIsCreateClusterModalOpen(true)}
-                                        className="aspect-[3/2] rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground responsive-column-height-square w-[80%] mx-auto"
+                                        className="aspect-[3/2] w-[80%] mx-auto rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground relative z-20 cursor-pointer"
                                     >
                                         <Plus className="h-8 w-8" />
                                         <span className="text-xs font-semibold uppercase tracking-widest">Create Cluster</span>
@@ -356,9 +356,9 @@ export default function Workshelf() {
                                     <motion.button
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: (displayProjects.length + 1) * 0.05 }}
-                                        onClick={() => navigate("/newproject")}
-                                        className="aspect-[3/2] rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground responsive-column-height-square"
+                                        transition={{ delay: (displayProjects.filter(p => p.type === "project").length + 1) * 0.05 }}
+                                        onClick={() => navigate("/project/new")}
+                                        className="aspect-[3/2] w-full rounded-lg border-2 border-dashed border-border hover:border-muted-foreground/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground relative z-20 cursor-pointer"
                                     >
                                         <Plus className="h-8 w-8" />
                                         <span className="text-xs font-semibold uppercase tracking-widest">ADD PROJECT</span>
@@ -367,7 +367,7 @@ export default function Workshelf() {
 
                                 {/* Empty State Box for Recycle Bin */}
                                 {activeTab === "recycle-bin" && displayProjects.length === 0 && (
-                                    <div className="aspect-[3/2] rounded-lg border-2 border-dashed border-border responsive-column-height-square" />
+                                    <div className="aspect-[3/2] w-full rounded-lg border-2 border-dashed border-border" />
                                 )}
                             </div>
                         </div>

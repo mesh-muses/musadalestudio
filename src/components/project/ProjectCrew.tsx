@@ -59,48 +59,84 @@ export function ProjectCrew({ onSave, crewRequirements, resourceRequirements }: 
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Crew Requirements Display */}
-                    <div className="flex flex-col gap-4 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 shadow-xl shadow-blue-500/5">
-                        <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                            <Users className="h-4 w-4 text-blue-400" />
-                            <span className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Crew Roles Needed</span>
+                    <div className="flex flex-col gap-6 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 shadow-xl shadow-blue-500/5">
+                        {/* Crew Required */}
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                <Users className="h-4 w-4 text-muted-foreground/50" />
+                                <span className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Crew Required</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {crewRequirements.filter(req => !req.done).length === 0 ? (
+                                    <p className="text-xs text-muted-foreground/30 italic py-2">No specific roles currently required.</p>
+                                ) : (
+                                    crewRequirements.filter(req => !req.done).map(req => (
+                                        <div key={req.id} className="py-1.5 px-3 rounded-full bg-white/5 border border-white/10 text-muted-foreground text-[10px] font-medium uppercase tracking-wider">
+                                            {req.text}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
-                            {crewRequirements.length === 0 ? (
-                                <p className="text-xs text-muted-foreground/30 italic py-2">No roles defined in Brainstorm tab...</p>
-                            ) : (
-                                crewRequirements.map(req => (
-                                    <div
-                                        key={req.id}
-                                        className="py-1.5 px-3 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-100 text-[10px] font-medium uppercase tracking-wider"
-                                    >
-                                        {req.text}
-                                    </div>
-                                ))
-                            )}
+                        {/* Crew Onboarded */}
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                <Users className="h-4 w-4 text-blue-400" />
+                                <span className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Crew Onboarded</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {crewRequirements.filter(req => req.done).length === 0 ? (
+                                    <p className="text-xs text-muted-foreground/30 italic py-2">No roles onboarded yet.</p>
+                                ) : (
+                                    crewRequirements.filter(req => req.done).map(req => (
+                                        <div key={req.id} className="py-1.5 px-3 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-100 text-[10px] font-medium uppercase tracking-wider">
+                                            {req.text}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
                         </div>
                     </div>
 
                     {/* Resources Requirements Display */}
-                    <div className="flex flex-col gap-4 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 shadow-xl shadow-purple-500/5">
-                        <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                            <Box className="h-4 w-4 text-purple-400" />
-                            <span className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Resources Needed</span>
+                    <div className="flex flex-col gap-6 rounded-2xl border-2 border-border/60 bg-[#0a0a0a] p-6 shadow-xl shadow-purple-500/5">
+                        {/* Resources Required */}
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                <Box className="h-4 w-4 text-muted-foreground/50" />
+                                <span className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Resources Required</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {resourceRequirements.filter(req => !req.done).length === 0 ? (
+                                    <p className="text-xs text-muted-foreground/30 italic py-2">No specific resources currently required.</p>
+                                ) : (
+                                    resourceRequirements.filter(req => !req.done).map(req => (
+                                        <div key={req.id} className="py-1.5 px-3 rounded-full bg-white/5 border border-white/10 text-muted-foreground text-[10px] font-medium uppercase tracking-wider">
+                                            {req.text}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
-                            {resourceRequirements.length === 0 ? (
-                                <p className="text-xs text-muted-foreground/30 italic py-2">No resources listed in Brainstorm tab...</p>
-                            ) : (
-                                resourceRequirements.map(req => (
-                                    <div
-                                        key={req.id}
-                                        className="py-1.5 px-3 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-100 text-[10px] font-medium uppercase tracking-wider"
-                                    >
-                                        {req.text}
-                                    </div>
-                                ))
-                            )}
+                        {/* Resources Available */}
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+                                <Box className="h-4 w-4 text-purple-400" />
+                                <span className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Resources Available</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {resourceRequirements.filter(req => req.done).length === 0 ? (
+                                    <p className="text-xs text-muted-foreground/30 italic py-2">No required resources available yet.</p>
+                                ) : (
+                                    resourceRequirements.filter(req => req.done).map(req => (
+                                        <div key={req.id} className="py-1.5 px-3 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-100 text-[10px] font-medium uppercase tracking-wider">
+                                            {req.text}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

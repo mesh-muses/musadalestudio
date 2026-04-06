@@ -15,7 +15,14 @@ export function RichTextEditor({ value, onChange, placeholder, seamless }: RichT
     const savedRangeRef = useRef<Range | null>(null);
     const isInternalUpdateRef = useRef(false);
     const isInteractingRef = useRef(false);
-    const [isEmpty, setIsEmpty] = React.useState(!value || value === "<br>" || value === "<div><br></div>");
+    const checkIsEmpty = (val: string) => {
+        if (!val) return true;
+        const textOnly = val.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, '').trim();
+        const hasImg = val.includes('<img');
+        return textOnly === '' && !hasImg;
+    };
+    
+    const [isEmpty, setIsEmpty] = React.useState(checkIsEmpty(value));
     const [activeType, setActiveType] = React.useState("3");
 
     // Sync content with external updates
@@ -23,14 +30,19 @@ export function RichTextEditor({ value, onChange, placeholder, seamless }: RichT
         const editor = editorRef.current;
         if (!editor) return;
 
+        let nextValue = value;
+        if (checkIsEmpty(nextValue)) {
+            nextValue = "<div><br></div>";
+        }
+
         // Initialize or update if external value differs from last known value
-        if (value !== lastValueRef.current || editor.innerHTML === "") {
+        if (nextValue !== lastValueRef.current || editor.innerHTML === "") {
             // Only update if the actual visible content is different
-            if (editor.innerHTML !== value) {
-                editor.innerHTML = value || "<div><br></div>";
-                setIsEmpty(!value || value === "<br>" || value === "<div><br></div>");
+            if (editor.innerHTML !== nextValue) {
+                editor.innerHTML = nextValue;
+                setIsEmpty(checkIsEmpty(nextValue));
             }
-            lastValueRef.current = value;
+            lastValueRef.current = nextValue;
         }
         isInternalUpdateRef.current = false;
     }, [value]);
@@ -176,48 +188,17 @@ export function RichTextEditor({ value, onChange, placeholder, seamless }: RichT
 
                     if (isEmpty) {
                         e.preventDefault();
-
-                        const list = li.parentElement; // UL or OL
-                        if (!list) break;
-
-                        // Create a plain div to replace the LI
-                        const div = document.createElement("div");
-                        div.appendChild(document.createElement("br"));
-
-                        // Handle inserting the new div relative to the list
-                        if (list.children.length === 1) {
-                            list.parentNode?.insertBefore(div, list);
-                            list.remove();
+                        const parentName = li.parentElement?.nodeName;
+                        if (parentName === "OL") {
+                            document.execCommand("insertOrderedList", false);
                         } else {
-                            const liIndex = Array.from(list.children).indexOf(li);
-                            li.remove();
-                            if (liIndex === 0) {
-                                list.parentNode?.insertBefore(div, list);
-                            } else {
-                                list.parentNode?.insertBefore(div, list.nextSibling);
-                            }
+                            document.execCommand("insertUnorderedList", false);
                         }
-
-                        // Block selectionchange from saving old range while we place cursor
-                        isInteractingRef.current = true;
-
-                        // Place cursor BEFORE notifying React, so nothing can override it
-                        const newRange = document.createRange();
-                        newRange.setStart(div, 0);
-                        newRange.collapse(true);
-                        selection.removeAllRanges();
-                        selection.addRange(newRange);
-                        savedRangeRef.current = newRange.cloneRange();
-
-                        // Manually update without triggering innerHTML reset
-                        isInternalUpdateRef.current = true;
-                        lastValueRef.current = editorRef.current!.innerHTML;
-                        onChange(lastValueRef.current);
-                        setIsEmpty(false);
-
-                        // Unblock selection saves after React settles
+                        handleInput();
+                        
+                        // Update active style to ensure toolbar reflects correct font state
                         requestAnimationFrame(() => {
-                            isInteractingRef.current = false;
+                            detectActiveStyle();
                         });
                     }
                     break;
@@ -355,10 +336,10 @@ export function RichTextEditor({ value, onChange, placeholder, seamless }: RichT
                     [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4
                     [&_li]:mb-1
                     [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:my-4
-                    relative min-h-[150px] overflow-y-auto custom-scrollbar ${seamless ? "p-5 min-h-[400px]" : "p-4"}`}
+                    relative min-h-[150px] overflow-y-auto custom-scrollbar ${seamless ? "px-8 py-6 min-h-[400px]" : "p-4"}`}
                 />
                 {isEmpty && (
-                    <div className="absolute top-4 left-4 text-muted-foreground pointer-events-none opacity-25 z-10 select-none italic">
+                    <div className={`absolute text-muted-foreground pointer-events-none opacity-25 z-10 select-none italic ${seamless ? "top-6 left-8" : "top-4 left-4"}`}>
                         {placeholder}
                     </div>
                 )}

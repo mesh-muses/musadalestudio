@@ -22,6 +22,7 @@ import {
 export interface Requirement {
     id: string;
     text: string;
+    done?: boolean;
 }
 
 export interface ChecklistItem {
@@ -58,6 +59,8 @@ export default function NewProject() {
 
     const [crewRequirements, setCrewRequirements] = useState<Requirement[]>([]);
     const [resourceRequirements, setResourceRequirements] = useState<Requirement[]>([]);
+    const [primaryMedium, setPrimaryMedium] = useState("");
+    const [secondaryMedium, setSecondaryMedium] = useState<string[]>([]);
 
     const [isSaving, setIsSaving] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -119,6 +122,8 @@ export default function NewProject() {
                 setMoodImages([]);
                 setCrewRequirements([]);
                 setResourceRequirements([]);
+                setPrimaryMedium("");
+                setSecondaryMedium([]);
                 setActiveTab("OVERVIEW");
             }
             return;
@@ -155,6 +160,21 @@ export default function NewProject() {
                     if (data.moodboard) setMoodImages(data.moodboard as any);
                     if (data.crew_requirements) setCrewRequirements(data.crew_requirements as any);
                     if (data.resource_requirements) setResourceRequirements(data.resource_requirements as any);
+                    if (data.primary_medium) setPrimaryMedium(data.primary_medium);
+                    if (data.secondary_medium) {
+                        if (Array.isArray(data.secondary_medium)) {
+                            setSecondaryMedium(data.secondary_medium);
+                        } else if (typeof data.secondary_medium === 'string') {
+                            const cleaned = data.secondary_medium.trim();
+                            if (cleaned.startsWith('[') && cleaned.endsWith(']')) {
+                                try { setSecondaryMedium(JSON.parse(cleaned)); } catch(e) { setSecondaryMedium([cleaned]); }
+                            } else if (cleaned.startsWith('{') && cleaned.endsWith('}')) {
+                                setSecondaryMedium(cleaned.slice(1, -1).split(',').map(s => s.trim().replace(/^"|"$/g, '')));
+                            } else {
+                                setSecondaryMedium([cleaned]);
+                            }
+                        }
+                    }
                     if (data.parent_id) setParentId(data.parent_id);
                 }
             } catch (error) {
@@ -226,7 +246,9 @@ export default function NewProject() {
                 checklist: checklistItems as any,
                 moodboard: moodImages as any,
                 crew_requirements: crewRequirements as any,
-                resource_requirements: resourceRequirements as any
+                resource_requirements: resourceRequirements as any,
+                primary_medium: primaryMedium,
+                secondary_medium: secondaryMedium
             };
 
             let saveError;
@@ -285,7 +307,8 @@ export default function NewProject() {
 
     const getCurrentData = () => ({
         projectTitle, brief, description, status, notes, thumbnail, banner,
-        checklistItems, moodImages, crewRequirements, resourceRequirements
+        checklistItems, moodImages, crewRequirements, resourceRequirements,
+        primaryMedium, secondaryMedium
     });
 
     const isDirty = lastSavedData !== "" && lastSavedData !== JSON.stringify(getCurrentData());
@@ -301,9 +324,11 @@ export default function NewProject() {
             thumbnail,
             banner_url: banner,
             crew_requirements: crewRequirements,
-            resource_requirements: resourceRequirements
+            resource_requirements: resourceRequirements,
+            primary_medium: primaryMedium,
+            secondary_medium: secondaryMedium
         }));
-    }, [projectId, projectTitle, brief, description, status, thumbnail, banner, crewRequirements, resourceRequirements]);
+    }, [projectId, projectTitle, brief, description, status, thumbnail, banner, crewRequirements, resourceRequirements, primaryMedium, secondaryMedium]);
 
     // Initialize baseline after fetch or for new project
     useEffect(() => {
@@ -427,6 +452,10 @@ export default function NewProject() {
                         onThumbnailChange={setThumbnail}
                         banner={banner}
                         onBannerChange={setBanner}
+                        primaryMedium={primaryMedium}
+                        onPrimaryMediumChange={setPrimaryMedium}
+                        secondaryMedium={secondaryMedium}
+                        onSecondaryMediumChange={setSecondaryMedium}
                     />
                 )}
                 {activeTab === "BRAINSTORM" && (
