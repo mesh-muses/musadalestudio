@@ -1,10 +1,11 @@
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
-import { ArrowRight, Image, X } from "lucide-react";
+import { ArrowRight, Image, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ProjectBannerCropModal } from "./ProjectBannerCropModal";
+import { ProjectThumbnailCropModal } from "./ProjectThumbnailCropModal";
 
 interface ProjectOverviewProps {
     onTabChange?: (tab: "OVERVIEW" | "BRAINSTORM" | "CREW" | "ASSETS") => void;
@@ -21,7 +22,28 @@ interface ProjectOverviewProps {
     onThumbnailChange: (thumbnail: string) => void;
     banner: string;
     onBannerChange: (banner: string) => void;
+    primaryMedium: string;
+    onPrimaryMediumChange: (medium: string) => void;
+    secondaryMedium: string[];
+    onSecondaryMediumChange: (mediums: string[]) => void;
 }
+
+const MEDIUM_OPTIONS = [
+    { value: "digital_art", label: "Digital Art" },
+    { value: "3d_design", label: "3D Design" },
+    { value: "animation", label: "Animation" },
+    { value: "film_video", label: "Film & Video" },
+    { value: "photography", label: "Photography" },
+    { value: "graphic_design", label: "Graphic Design" },
+    { value: "illustration", label: "Illustration" },
+    { value: "music_sound", label: "Music & Sound" },
+    { value: "architecture", label: "Architecture" },
+    { value: "fashion", label: "Fashion" },
+    { value: "game_design", label: "Game Design" },
+    { value: "vr_ar", label: "VR/AR" },
+    { value: "traditional_art", label: "Traditional Art" },
+    { value: "writing", label: "Writing / Narrative" },
+];
 
 export function ProjectOverview({
     onTabChange, onSave,
@@ -30,7 +52,9 @@ export function ProjectOverview({
     description, onDescriptionChange,
     status, onStatusChange,
     thumbnail, onThumbnailChange,
-    banner, onBannerChange
+    banner, onBannerChange,
+    primaryMedium, onPrimaryMediumChange,
+    secondaryMedium, onSecondaryMediumChange
 }: ProjectOverviewProps) {
     // Statues lifted to parent
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -41,6 +65,10 @@ export function ProjectOverview({
     const [bannerImageToCrop, setBannerImageToCrop] = useState("");
     const [bannerAspect, setBannerAspect] = useState(920 / 192);
 
+    const [thumbCropModalOpen, setThumbCropModalOpen] = useState(false);
+    const [thumbImageToCrop, setThumbImageToCrop] = useState("");
+    const [thumbAspect, setThumbAspect] = useState(1.5);
+
     const handleThumbnailUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -48,9 +76,12 @@ export function ProjectOverview({
         const reader = new FileReader();
         reader.onload = (ev) => {
             const src = ev.target?.result as string;
-            onThumbnailChange(src);
+            setThumbImageToCrop(src);
+            setThumbCropModalOpen(true);
         };
         reader.readAsDataURL(file);
+
+        if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
     const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -177,7 +208,6 @@ export function ProjectOverview({
                     </div>
                 </section>
 
-                {/* Project Description */}
                 <section className="space-y-4">
                     <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Project Description</h3>
                     <RichTextEditor
@@ -185,6 +215,83 @@ export function ProjectOverview({
                         onChange={onDescriptionChange}
                         placeholder="Project description in detail for people to discover it's vision....."
                     />
+                </section>
+
+                {/* Project Mediums */}
+                <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-4">
+                        <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Project Primary Medium</h3>
+                        <div className="relative group">
+                            <select
+                                value={primaryMedium}
+                                onChange={(e) => onPrimaryMediumChange(e.target.value)}
+                                className="w-full bg-[#0a0a0a] border-2 border-border/60 rounded-2xl p-4 text-sm focus:outline-none focus:border-white/20 transition-all appearance-none cursor-pointer text-muted-foreground hover:text-white"
+                            >
+                                <option value="" disabled className="bg-[#0a0a0a]">Select Primary Medium</option>
+                                {MEDIUM_OPTIONS.map(opt => (
+                                    <option key={opt.value} value={opt.value} className="bg-[#0a0a0a]">{opt.label}</option>
+                                ))}
+                            </select>
+                            <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground/30 group-hover:text-white transition-colors">
+                                <ChevronDown className="h-4 w-4" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <h3 className="text-xs uppercase tracking-widest text-muted-foreground/50 font-bold">Project Secondary Medium (Multiple)</h3>
+                        <div className="space-y-4">
+                            <div className="relative group">
+                                <select
+                                    value=""
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (val && !secondaryMedium.includes(val)) {
+                                            onSecondaryMediumChange([...secondaryMedium, val]);
+                                        }
+                                    }}
+                                    className="w-full bg-[#0a0a0a] border-2 border-border/60 rounded-2xl p-4 text-sm focus:outline-none focus:border-white/20 transition-all appearance-none cursor-pointer text-muted-foreground hover:text-white"
+                                >
+                                    <option value="" disabled className="bg-[#0a0a0a]">Add Secondary Medium...</option>
+                                    {MEDIUM_OPTIONS.map(opt => (
+                                        <option 
+                                            key={opt.value} 
+                                            value={opt.value} 
+                                            className="bg-[#0a0a0a]"
+                                            disabled={secondaryMedium.includes(opt.value)}
+                                        >
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground/30 group-hover:text-white transition-colors">
+                                    <ChevronDown className="h-4 w-4" />
+                                </div>
+                            </div>
+
+                            {secondaryMedium.length > 0 && (
+                                <div className="flex flex-wrap gap-2">
+                                    {secondaryMedium.map(val => {
+                                        const label = MEDIUM_OPTIONS.find(opt => opt.value === val)?.label || val;
+                                        return (
+                                            <div 
+                                                key={val}
+                                                className="flex items-center justify-center gap-2 px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-[10px] font-medium uppercase tracking-wider text-muted-foreground group/badge hover:border-white/20 transition-all leading-none"
+                                            >
+                                                {label}
+                                                <button
+                                                    onClick={() => onSecondaryMediumChange(secondaryMedium.filter(m => m !== val))}
+                                                    className="hover:text-red-400 transition-colors"
+                                                >
+                                                    <X className="h-3 w-3" />
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </section>
             </div>
 
@@ -286,6 +393,21 @@ export function ProjectOverview({
                     aspectRatio={bannerAspect}
                     onCropComplete={(croppedData) => {
                         onBannerChange(croppedData);
+                    }}
+                />
+            )}
+
+            {thumbCropModalOpen && (
+                <ProjectThumbnailCropModal
+                    isOpen={thumbCropModalOpen}
+                    onClose={() => {
+                        setThumbCropModalOpen(false);
+                        setThumbImageToCrop("");
+                    }}
+                    imageSrc={thumbImageToCrop}
+                    aspectRatio={thumbAspect}
+                    onCropComplete={(croppedData) => {
+                        onThumbnailChange(croppedData);
                     }}
                 />
             )}
