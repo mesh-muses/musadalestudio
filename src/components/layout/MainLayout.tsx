@@ -38,7 +38,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       <TopNav />
 
       <main className={cn(
-        "min-h-[calc(100vh-4rem)] pb-[5rem] md:pb-0 pt-[8rem]"
+        "min-h-[calc(100vh-4rem)] pb-[5rem] md:pb-0 pt-[9.5rem] lg:pt-[11rem]"
       )}>
         {children || <Outlet />}
       </main>

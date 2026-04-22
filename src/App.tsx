@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
 import { AppProvider } from "@/contexts/AppContext";
 import { ProfileProvider } from "@/contexts/ProfileContext";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -64,15 +65,17 @@ const router = createBrowserRouter([
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AppProvider>
-        <ProfileProvider>
-          <Toaster />
-          <Sonner />
-          <RouterProvider router={router} />
-        </ProfileProvider>
-      </AppProvider>
-    </TooltipProvider>
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      <TooltipProvider>
+        <AppProvider>
+          <ProfileProvider>
+            <Toaster />
+            <Sonner />
+            <RouterProvider router={router} />
+          </ProfileProvider>
+        </AppProvider>
+      </TooltipProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

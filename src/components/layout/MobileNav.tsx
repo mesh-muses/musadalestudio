@@ -31,7 +31,7 @@ export function MobileNav() {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 xl:hidden">
-      <nav className="w-[75%] [@media(max-aspect-ratio:4/3)]:w-[82%] [@media(max-aspect-ratio:1/1)]:w-[88%] mx-auto mb-[1.5rem] rounded-xl border border-white/5 bg-background/80 backdrop-blur-md shadow-lg">
+      <nav className="w-[75%] [@media(max-aspect-ratio:4/3)]:w-[82%] [@media(max-aspect-ratio:1/1)]:w-[88%] mx-auto mb-[1.5rem] rounded-xl border border-border/50 bg-background/80 backdrop-blur-md shadow-lg">
         <div className="flex items-center justify-between h-[4rem] px-[2.5rem] [@media(max-aspect-ratio:4/3)]:px-[3rem] [@media(max-aspect-ratio:1/1)]:px-[3.5rem]">
           {/* 1. About */}
           <button
@@ -61,9 +61,9 @@ export function MobileNav() {
               if (user) navigate("/newproject");
               else setIsLoginModalOpen(true);
             }}
-            className="h-[2.75rem] px-[1rem] rounded-xl bg-white flex items-center justify-center hover:scale-110 active:scale-90 transition-all font-sans"
+            className="h-[2.75rem] px-[1rem] rounded-xl bg-foreground text-background flex items-center justify-center hover:scale-110 active:scale-90 transition-all font-sans"
           >
-            <span className="uppercase font-medium text-[1.25rem] tracking-widest text-black whitespace-nowrap leading-none pt-0.5">
+            <span className="uppercase font-medium text-[1.25rem] tracking-widest whitespace-nowrap leading-none pt-0.5">
               CREATE
             </span>
           </button>

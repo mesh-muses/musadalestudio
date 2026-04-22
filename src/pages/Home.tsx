@@ -12,43 +12,68 @@ export default function Home() {
 
   return (
     <div className="p-[24px] pb-20 max-w-[2000px] mx-auto min-h-screen">
-      {/* Hero Section - Balanced margins for 24px spacing */}
-      <div className="flex flex-col-reverse lg:flex-row gap-[24px] lg:min-h-[calc(100vh-144px)] mb-[24px] items-start">
-        {/* Left Hero: Search Bar and text */}
-        <div className="flex-1 w-full">
-          <div className="mb-[40px]">
-            <UserSearch />
-          </div>
+      {/* Hero Section */}
+      <div className="max-w-[1200px] mx-auto px-6 lg:px-10 mb-[48px]">
+        {/* Search Bar at top */}
+        <div className="mb-[40px] lg:mb-[60px] lg:w-1/2">
+          <UserSearch />
+        </div>
 
-          <div className="mt-[30px] lg:mt-[60px] space-y-[16px] lg:space-y-[30px]">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-8xl font-normal tracking-tight leading-[0.9] text-white">
-              What happens to <br /> ideas <br /> that never come to life?
+        {/* Title + Body Grid (Replicating About Page Pattern) */}
+        <div className="grid lg:grid-cols-2 gap-10 items-start">
+          {/* Left Side: Title Badge + Title */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-1"
+          >
+            <h2 className="text-xs md:text-sm font-medium tracking-widest uppercase text-muted-foreground mb-4">A Studio</h2>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-8xl font-normal tracking-tight text-foreground flex flex-col gap-y-2">
+              <span>Thinking</span>
+              <span>about</span>
+              <span>filmmaking?</span>
             </h1>
-            <p className="text-base md:text-lg xl:text-2xl [@media(max-aspect-ratio:4/3)]:text-xl [@media(max-aspect-ratio:1/1)]:text-2xl font-light italic text-brand-grey leading-relaxed">
-              <span className="font-bold text-white not-italic">mesh.muses</span> is a studio that brings creators across diverse creative mediums together to find collaborators, work on projects, and turn unfinished ideas into something real.
+          </motion.div>
+
+          {/* Right Side: Body Text + CTA Button */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="lg:col-span-1 space-y-8"
+          >
+            <p className="text-lg md:text-xl lg:text-2xl font-light italic text-muted-foreground leading-relaxed">
+              <span className="font-bold text-foreground not-italic">mesh.muses</span> is a studio that brings creators across diverse creative mediums together to find collaborators, work on projects, and turn unfinished ideas into something real.
             </p>
             <button
               onClick={() => navigate("/about")}
-              className="w-full lg:w-auto bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[0.875rem] h-[2.25rem] px-[1rem] tracking-widest transition-all active:scale-95"
+              className="w-full lg:w-auto bg-foreground text-background hover:bg-foreground/90 rounded-lg uppercase font-medium text-[0.875rem] h-[2.5rem] px-[1.5rem] tracking-widest transition-all active:scale-95 shadow-sm"
             >
               KNOW MORE OF THE STUDIO
             </button>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Right Hero: Large Sticky Image Placeholder - Above text on mobile */}
-        <div className="w-full lg:w-auto">
-          <div className="lg:sticky lg:top-[128px]">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="aspect-square w-full lg:h-[calc(100vh-220px)] lg:w-auto rounded-lg bg-gradient-to-br from-secondary/30 to-secondary/10 border border-white/5 flex items-center justify-center overflow-hidden"
-            >
-              {/* CLEAN RESET: Removed development placeholder text */}
-            </motion.div>
+        {/* Decorative Line */}
+        <motion.div
+          initial={{ opacity: 0, scaleX: 0 }}
+          animate={{ opacity: 1, scaleX: 1 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="w-16 h-2 bg-foreground rounded-full mt-12 origin-left"
+        />
+
+        {/* Image Placeholder - Moved below */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="mt-[24px] lg:mt-[40px]"
+        >
+          <div className="aspect-[48/7] w-full rounded-xl bg-secondary/20 border border-border/50 flex items-center justify-center overflow-hidden">
+            {/* Image Placeholder */}
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Main Content Areas - Below Hero */}
@@ -63,14 +88,14 @@ export default function Home() {
               }`}
           >
             <div
-              className={`text-xl md:text-2xl lg:text-3xl xl:text-5xl font-normal uppercase tracking-wider prose prose-invert max-w-none [&_h1]:text-white [&_h2]:text-white [&_p]:text-white ${section.alignment === 'center' ? '[&_*]:mx-auto' :
+              className={`text-xl md:text-2xl lg:text-3xl xl:text-5xl font-normal uppercase tracking-wider prose dark:prose-invert max-w-none [&_h1]:text-foreground [&_h2]:text-foreground [&_p]:text-foreground ${section.alignment === 'center' ? '[&_*]:mx-auto' :
                 section.alignment === 'right' ? '[&_*]:ml-auto' : ''
                 }`}
               dangerouslySetInnerHTML={{ __html: section.title }}
             />
 
             <div
-              className="text-brand-grey text-[16px] lg:text-lg whitespace-pre-wrap prose prose-invert max-w-none [&_strong]:text-white [&_b]:text-white"
+              className="text-muted-foreground text-[16px] lg:text-lg whitespace-pre-wrap prose dark:prose-invert max-w-none [&_strong]:text-foreground [&_b]:text-foreground"
               dangerouslySetInnerHTML={{ __html: section.content }}
             />
 
@@ -107,8 +132,8 @@ export default function Home() {
         <section>
           <div className="flex items-center justify-between mb-[20px]">
             <h2 className="text-base md:text-lg lg:text-xl xl:text-2xl font-normal uppercase tracking-wider">
-              <span className="text-white">GALLERY — </span>
-              <span className="text-brand-grey">VIEW OTHERS' MASTERPIECES</span>
+              <span className="text-foreground">GALLERY — </span>
+              <span className="text-muted-foreground">VIEW OTHERS' MASTERPIECES</span>
             </h2>
           </div>
           <EmptyGridPlaceholder count={6} imageAspectRatioClassName="responsive-column-height-tall" />
@@ -121,7 +146,7 @@ export default function Home() {
                   setIsLoginModalOpen(true);
                 }
               }}
-              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200"
+              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-foreground text-background hover:bg-foreground/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-all shadow-lg active:scale-95 duration-200"
             >
               See all
             </button>
@@ -148,7 +173,7 @@ export default function Home() {
                   setIsLoginModalOpen(true);
                 }
               }}
-              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200"
+              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-foreground text-background hover:bg-foreground/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-all shadow-lg active:scale-95 duration-200"
             >
               See all
             </button>
@@ -170,7 +195,7 @@ export default function Home() {
                   setIsLoginModalOpen(true);
                 }
               }}
-              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-white text-black hover:bg-white/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-colors shadow-lg hover:scale-105 transform duration-200"
+              className="col-span-2 md:col-span-1 md:col-start-2 w-full bg-foreground text-background hover:bg-foreground/90 rounded-lg uppercase font-medium text-[14px] h-10 px-6 tracking-widest transition-all shadow-lg active:scale-95 duration-200"
             >
               See all
             </button>

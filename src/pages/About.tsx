@@ -73,11 +73,11 @@ export default function About() {
                         transition={{ delay: 0.2, duration: 0.8 }}
                         className="w-full xl:w-[700px] shrink-0"
                     >
-                        <div className="aspect-[21/9] xl:aspect-[3/2] w-full rounded-l-none xl:rounded-l-[20px] bg-muted/5 border-y xl:border-l border-white/5 flex items-center justify-center relative overflow-hidden group transition-all duration-700 hover:border-white/10 hover:bg-muted/10">
+                        <div className="aspect-[21/9] xl:aspect-[3/2] w-full rounded-l-none xl:rounded-l-[20px] bg-muted/5 border-y xl:border-l border-border/20 flex items-center justify-center relative overflow-hidden group transition-all duration-700 hover:border-foreground/20 hover:bg-muted/10">
                             <div className="absolute inset-0 bg-gradient-to-br from-mmuses-glow/5 to-transparent opacity-30 group-hover:opacity-50 transition-opacity duration-700" />
                             <div className="relative z-10 text-center space-y-4">
-                                <div className="w-12 h-12 rounded-xl bg-white/5 mx-auto flex items-center justify-center border border-white/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-700">
-                                    <div className="w-6 h-6 border-2 border-dashed border-white/20 rounded" />
+                                <div className="w-12 h-12 rounded-xl bg-foreground/5 mx-auto flex items-center justify-center border border-foreground/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-700">
+                                    <div className="w-6 h-6 border-2 border-dashed border-foreground/20 rounded" />
                                 </div>
                                 <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60 transition-colors duration-700 group-hover:text-muted-foreground">visual concepts</span>
                             </div>
@@ -207,7 +207,7 @@ export default function About() {
                     {/* Info Strip */}
                     <motion.div
                         variants={fadeInUp}
-                        className="w-full bg-white text-black rounded-lg py-5 px-6 md:px-8 flex flex-col md:flex-row items-start md:gap-6 text-left"
+                        className="w-full bg-foreground text-background rounded-lg py-5 px-6 md:px-8 flex flex-col md:flex-row items-start md:gap-6 text-left"
                     >
                         <span className="font-bold whitespace-nowrap text-lg md:text-xl">FUN FACT</span>
                         <p className="text-lg md:text-xl font-light leading-snug">
@@ -249,9 +249,9 @@ export default function About() {
                                     transition={{ duration: 0.8, delay: (i % 3) * 0.1, ease: "easeOut" }}
                                     className="h-full group"
                                 >
-                                    <Card className="h-full bg-card/30 border-border/40 overflow-hidden relative transition-all duration-500 hover:border-white/20">
-                                        <div className="absolute inset-0 bg-white translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]" />
-                                        <CardContent className="p-8 flex items-start h-full relative z-10 transition-all duration-500 group-hover:text-black">
+                                    <Card className="h-full bg-card/30 border-border/40 overflow-hidden relative transition-all duration-500 hover:border-foreground/20">
+                                        <div className="absolute inset-0 bg-foreground translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                                        <CardContent className="p-8 flex items-start h-full relative z-10 transition-all duration-500 group-hover:text-background">
                                             <p className="text-lg font-light leading-relaxed group-hover:font-bold transition-all duration-500">{text}</p>
                                         </CardContent>
                                     </Card>
@@ -267,9 +267,9 @@ export default function About() {
                             transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
                             className="h-full md:col-span-2 lg:col-span-3 group"
                         >
-                            <Card className="h-full bg-gradient-to-br from-secondary/20 to-mmuses-glow/5 border-border/40 overflow-hidden relative transition-all duration-500 hover:border-white/20">
-                                <div className="absolute inset-0 bg-white translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]" />
-                                <CardContent className="p-8 flex items-center justify-center h-full text-center relative z-10 transition-all duration-500 group-hover:text-black">
+                            <Card className="h-full bg-gradient-to-br from-secondary/20 to-mmuses-glow/5 border-border/40 overflow-hidden relative transition-all duration-500 hover:border-foreground/20">
+                                <div className="absolute inset-0 bg-foreground translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                                <CardContent className="p-8 flex items-center justify-center h-full text-center relative z-10 transition-all duration-500 group-hover:text-background">
                                     <p className="text-lg font-light leading-relaxed group-hover:font-bold transition-all duration-500">
                                         Or wake up one weekend and decide to join hands with other creators on their project!
                                     </p>
@@ -329,7 +329,7 @@ export default function About() {
                 <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
                     <p className="text-4xl md:text-3xl text-muted-foreground mb-4">Find your niche?</p>
                     <p className="text-4xl md:text-3xl font-medium mb-4 text-muted-foreground">No.</p>
-                    <p className="text-7xl md:text-6xl lg:text-9xl font-bold tracking-tighter text-white">
+                    <p className="text-7xl md:text-6xl lg:text-9xl font-bold tracking-tighter text-foreground">
                         Be the niche.
                     </p>
                 </div>
